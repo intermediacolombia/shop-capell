@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title><?php echo NOMBRE_TIENDA; ?> - Confirmación de Pedido</title>
+  <title><?= htmlspecialchars($mail->Subject, ENT_QUOTES, 'UTF-8') ?></title>
 </head>
 <body style="margin:0; padding:0; font-family:'Inter','Arial',sans-serif; background-color:#faf9f6; color:#2d2d2d;">
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%">

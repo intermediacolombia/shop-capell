@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../inc/config.php';
+require_once __DIR__ . '/../login/session.php';
+require_once __DIR__ . '/../../inc/order_notifications.php';
 
 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -11,7 +12,7 @@ $new_status     = $_POST['status'] ?? 'pending';
 $transporter_id = isset($_POST['transporter_id']) ? (int)$_POST['transporter_id'] : 0;
 $tracking_number= trim($_POST['tracking_number'] ?? '');
 
-if ($order_id <= 0) {
+if ($order_id <= 0 || !is_string($new_status) || !isset(ORDER_MESSAGE_STATES[$new_status])) {
     die("Pedido inválido");
 }
 
@@ -64,13 +65,16 @@ try {
     ]);
 
     $pdo->commit();
-
-    header("Location: order_detail.php?id=".$order_id);
-    exit;
 } catch (Exception $e) {
     $pdo->rollBack();
     die("Error: ".$e->getMessage());
 }
+
+if ($new_status !== $order['status']) {
+    notifyOrderStatusChange($pdo, $order_id, $new_status);
+}
+header('Location: order_detail.php?id=' . $order_id);
+exit;
 
 
 

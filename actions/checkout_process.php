@@ -270,6 +270,8 @@ try {
   // === G) Si pago es COD, cerramos ya
   if ($payment === 'cod') {
     $pdo->commit();
+    require_once __DIR__ . '/../inc/order_notifications.php';
+    notifyOrderStatusChange($pdo, $order_id, 'pending');
     unset($_SESSION['cart'], $_SESSION['applied_coupon']);
     echo json_encode([
       'status'   => 'ok',
@@ -377,6 +379,8 @@ try {
   ]);
 
   $pdo->commit();
+  require_once __DIR__ . '/../inc/order_notifications.php';
+  notifyOrderStatusChange($pdo, $order_id, 'pending');
 
   // No limpiar carrito aquí para MP (solo en éxito)
   echo json_encode([

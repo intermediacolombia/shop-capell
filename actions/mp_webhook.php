@@ -128,6 +128,11 @@ try {
   echo json_encode(['ok'=>true]); exit;
 }
 
+if ($newOrderStatus === 'cancelled' && $newOrderStatus !== $prevStatus) {
+    require_once __DIR__ . '/../inc/order_notifications.php';
+    notifyOrderStatusChange($pdo, $order_id, 'cancelled');
+}
+
 echo json_encode(['ok'=>true]);
 
 

@@ -72,20 +72,6 @@ define('SMTP_PASS', $sys['mail_smtp_pass'] ?? '');
 define('SMTP_PORT', $sys['mail_smtp_port'] ?? '');
 
 
-/* ========= Mensajes ws y mail ========= */
-
-define('EMAIL_NEW_ORDER', $sys['mail_new_order_message'] ?? '');
-define('WS_NEW_ORDER', $sys['ws_new_order_message'] ?? '');
-
-define('EMAIL_SHIPPED_ORDER', $sys['mail_shipped_message'] ?? '');
-define('WS_SHIPPED_ORDER', $sys['ws_shipped_message'] ?? '');
-
-define('EMAIL_DELIVERED_ORDER', $sys['mail_delivered_message'] ?? '');
-define('WS_DELIVERED_ORDER', $sys['ws_delivered_message'] ?? '');
-
-
-/* =========Fin Mensajes ws y mail ========= */
-
 
 
 

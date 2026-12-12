@@ -5,6 +5,12 @@ $permisopage = 'Configurar Sistema';
 require_once __DIR__ . '/../login/restriction.php';
 require_once __DIR__ . '/../inc/flash_helpers.php';
 require_once __DIR__ . '/../../inc/whatsapp_api.php';
+require_once __DIR__ . '/../../inc/order_message_templates.php';
+
+$orderMessageFields = [];
+foreach (array_keys(ORDER_MESSAGE_STATES) as $orderMessageStatus) {
+    $orderMessageFields[$orderMessageStatus] = orderMessageKeys($orderMessageStatus);
+}
 
 /* ========= Forzar UTF-8 en la salida ========= */
 if (!headers_sent()) {
@@ -71,18 +77,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'intermedia_whatsapp_url',
         'intermedia_whatsapp_key',
 
-        // Email (paid se mantiene tal cual)
-        'mail_new_order_message',     // PAID (como estaba)
-        // Nuevos estados Email
-        'mail_shipped_message',
-        'mail_delivered_message',
-
-        // WhatsApp (paid se mantiene tal cual)
-        'ws_new_order_message',       // PAID (como estaba)
-        // Nuevos estados WhatsApp
-        'ws_shipped_message',
-        'ws_delivered_message',
-
         // SMTP
         'mail_smtp_host',
         'mail_smtp_user',
@@ -99,21 +93,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     ];
 
+    $automaticMessageKeys = [];
+    foreach ($orderMessageFields as $fields) {
+        foreach ($fields as $channelFields) {
+            array_push($textKeys, ...array_values($channelFields));
+            $automaticMessageKeys[] = $channelFields['body'];
+        }
+    }
+
     foreach ($textKeys as $k) {
         $val = trim($_POST[$k] ?? '');
-        $enabled = 1;
-
-        // Los mensajes personalizados usan enabled aparte
-        if (in_array($k, [
-            'mail_new_order_message',      // paid (email) — como estaba
-            'mail_shipped_message',
-            'mail_delivered_message',
-            'ws_new_order_message',        // paid (ws) — como estaba
-            'ws_shipped_message',
-            'ws_delivered_message'
-        ])) {
-            $enabled = isset($_POST[$k . '_enabled']) ? 1 : 0;
-        }
+        $enabled = in_array($k, $automaticMessageKeys, true) ? (int)isset($_POST[$k . '_enabled']) : 1;
 
         $stmt = $pdo->prepare("INSERT INTO system_settings (setting_name,value,enabled)
                                VALUES (?,?,?)
@@ -206,16 +196,6 @@ $defaults = [
     'mercadopago_public_key'  => '',
     'intermedia_whatsapp_url' => '',
     'intermedia_whatsapp_key' => '',
-
-    // Email mensajes (paid como estaba + nuevos)
-    'mail_new_order_message'  => '',
-    'mail_shipped_message'    => '',
-    'mail_delivered_message'  => '',
-
-    // WhatsApp mensajes (paid como estaba + nuevos)
-    'ws_new_order_message'    => '',
-    'ws_shipped_message'      => '',
-    'ws_delivered_message'    => '',
 
     // SMTP
     'mail_smtp_host'          => '',
@@ -633,40 +613,21 @@ Generales</a></li>
           </div>
         </div>
         <div class="card mb-3">
-          <div class="card-header bg-light"><strong>WhatsApp - Mensajes</strong></div>
+          <div class="card-header bg-light"><strong>WhatsApp de pedidos por estado</strong></div>
           <div class="card-body">
-            <!-- PAID -->
-            <div class="mb-3">
-              <label class="form-label">Confirmación de pedido (pagado)</label>
-              <textarea name="ws_new_order_message" class="form-control" rows="6"><?= htmlspecialchars($configs['ws_new_order_message'], ENT_NOQUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" name="ws_new_order_message_enabled" value="1"
-                     <?= ($configs_enabled['ws_new_order_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
-
-            <!-- SHIPPED -->
-            <div class="mb-3">
-              <label class="form-label">Pedido enviado (shipped)</label>
-              <textarea name="ws_shipped_message" class="form-control" rows="6"><?= htmlspecialchars($configs['ws_shipped_message'], ENT_NOQUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" name="ws_shipped_message_enabled" value="1"
-                     <?= ($configs_enabled['ws_shipped_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
-
-            <!-- DELIVERED -->
-            <div class="mb-3">
-              <label class="form-label">Pedido entregado (delivered)</label>
-              <textarea name="ws_delivered_message" class="form-control" rows="6"><?= htmlspecialchars($configs['ws_delivered_message'], ENT_NOQUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="ws_delivered_message_enabled" value="1"
-                     <?= ($configs_enabled['ws_delivered_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
+            <p class="text-muted">Escribe el mensaje de cada estado y selecciona cu?les se env?an autom?ticamente.</p>
+            <?php foreach ($orderMessageFields as $orderMessageStatus => $fields): ?>
+              <?php $bodyKey = $fields['whatsapp']['body']; ?>
+              <div class="mb-3">
+                <label class="form-label" for="<?= $bodyKey ?>"><?= ORDER_MESSAGE_STATES[$orderMessageStatus][1] ?></label>
+                <textarea id="<?= $bodyKey ?>" name="<?= $bodyKey ?>" class="form-control" rows="4"><?= htmlspecialchars($configs[$bodyKey] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                <div class="form-check form-switch mt-2">
+                  <input class="form-check-input" type="checkbox" id="<?= $bodyKey ?>_enabled" name="<?= $bodyKey ?>_enabled" value="1"
+                         <?= (int)($configs_enabled[$bodyKey] ?? 0) === 1 ? 'checked' : '' ?>>
+                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar autom?ticamente</label>
+                </div>
+              </div>
+            <?php endforeach; ?>
           </div>
         </div>
       </div>
@@ -712,46 +673,31 @@ Generales</a></li>
     </div>
 		  
         <div class="card mb-3">
-          <div class="card-header bg-light"><strong>Email - Nueva Orden</strong></div>
+          <div class="card-header bg-light"><strong>Correo de pedidos por estado</strong></div>
           <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label">Texto personalizado</label>
-              <textarea  name="mail_new_order_message" class="form-control summernote" rows="3"><?= htmlspecialchars($configs['mail_new_order_message'], ENT_QUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="mail_new_order_message_enabled" value="1"
-                     <?= ($configs_enabled['mail_new_order_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
+            <p class="text-muted">Completa el asunto y el mensaje de cada estado que quieras enviar. Puedes usar las variables del pedido en ambos campos.</p>
+            <?php foreach ($orderMessageFields as $orderMessageStatus => $fields): ?>
+              <?php
+              $bodyKey = $fields['email']['body'];
+              $subjectKey = $fields['email']['subject'];
+              ?>
+              <fieldset class="mb-4">
+                <legend class="h6"><?= ORDER_MESSAGE_STATES[$orderMessageStatus][1] ?></legend>
+                <label class="form-label" for="<?= $subjectKey ?>">Asunto</label>
+                <input type="text" class="form-control mb-2" id="<?= $subjectKey ?>" name="<?= $subjectKey ?>"
+                       value="<?= htmlspecialchars($configs[$subjectKey] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <label class="form-label" for="<?= $bodyKey ?>">Mensaje</label>
+                <textarea class="form-control summernote" id="<?= $bodyKey ?>" name="<?= $bodyKey ?>" rows="3"><?= htmlspecialchars($configs[$bodyKey] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                <div class="form-check form-switch mt-2">
+                  <input class="form-check-input" type="checkbox" id="<?= $bodyKey ?>_enabled" name="<?= $bodyKey ?>_enabled" value="1"
+                         <?= (int)($configs_enabled[$bodyKey] ?? 0) === 1 ? 'checked' : '' ?>>
+                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar autom?ticamente</label>
+                </div>
+              </fieldset>
+            <?php endforeach; ?>
           </div>
         </div>
 
-        <div class="card mb-3">
-          <div class="card-header bg-light"><strong>Email - Otros estados</strong></div>
-          <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label">Pedido enviado (shipped)</label>
-              <textarea class="form-control summernote" name="mail_shipped_message" rows="3"><?= htmlspecialchars($configs['mail_shipped_message'], ENT_QUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" name="mail_shipped_message_enabled" value="1"
-                     <?= ($configs_enabled['mail_shipped_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">Pedido entregado (delivered)</label>
-              <textarea class="form-control summernote" name="mail_delivered_message" rows="3"><?= htmlspecialchars($configs['mail_delivered_message'], ENT_QUOTES, 'UTF-8') ?></textarea>
-            </div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="mail_delivered_message_enabled" value="1"
-                     <?= ($configs_enabled['mail_delivered_message']=='1')?'checked':'' ?>>
-              <label class="form-check-label">Activar mensaje</label>
-            </div>
-          </div>
-        </div>
-		 
-		  
         <div class="card mb-3">
           <div class="card-header bg-light"><strong>Servidor de Correo (SMTP)</strong></div>
           <div class="card-body">

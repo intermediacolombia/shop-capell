@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../login/session.php';
+require_once __DIR__ . '/../../inc/order_notifications.php';
 
 $user_id    = (int)($_POST['user_id'] ?? 0);
 $address_id = (int)($_POST['address_id'] ?? 0);
@@ -13,7 +14,7 @@ $shipping_rate_id = (int)($_POST['shipping_rate_id'] ?? 0);
 $shipping_label   = $_POST['shipping_label'] ?? null;
 $shipping_cost    = (float)($_POST['shipping_cost'] ?? 0);
 
-if(!$user_id || !$address_id || empty($product_ids)){
+if (!$user_id || !$address_id || empty($product_ids) || !is_string($status) || !isset(ORDER_MESSAGE_STATES[$status])) {
   die("Datos incompletos");
 }
 
@@ -93,33 +94,7 @@ try {
   die("Error al guardar pedido: ".$e->getMessage());
 }
 
-if (in_array($status, ['pending', 'processing'], true)) {
-    try {
-        require_once __DIR__ . '/../../inc/whatsapp_api.php';
-        require_once __DIR__ . '/../../ws_api/save_failed_ws.php';
-
-        $notification = $pdo->prepare("SELECT u.first_name, u.dial_code, u.phone, s.enabled
-            FROM users u
-            LEFT JOIN system_settings s ON s.setting_name = 'ws_new_order_message'
-            WHERE u.id = ?");
-        $notification->execute([$user_id]);
-        $customer = $notification->fetch(PDO::FETCH_ASSOC);
-
-        if ($customer && (int)$customer['enabled'] === 1 && trim((string)$customer['phone']) !== '') {
-            $phone = $customer['dial_code'] . $customer['phone'];
-            $amount = number_format($total, 0, ',', '.');
-            $message = "Hola {$customer['first_name']}, registramos tu pedido #{$order_id} en " . NOMBRE_TIENDA
-                . ". El total del pedido es de \${$amount}.";
-
-            [$success] = sendWhatsAppMessage($phone, $message);
-            if (!$success) {
-                saveFailedWSMessage($phone, $message);
-            }
-        }
-    } catch (Throwable $e) {
-        error_log('Error al notificar por WhatsApp el pedido manual #' . $order_id . ': ' . $e->getMessage());
-    }
-}
+notifyOrderStatusChange($pdo, (int)$order_id, $status);
 
 header('Location: order_detail.php?id=' . $order_id);
 exit;

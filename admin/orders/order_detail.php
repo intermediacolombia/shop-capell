@@ -1,6 +1,7 @@
 <?php require_once __DIR__ . '/../login/session.php'; ?>
 <?php
 require_once __DIR__ . '/../../inc/config.php';
+require_once __DIR__ . '/../../inc/order_message_templates.php';
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) { die("Pedido inválido"); }
@@ -45,6 +46,7 @@ $payments = $stmt->fetchAll();
 
 $messageTokenKey = 'order_message_token_' . $id;
 $messageResultKey = 'order_message_result_' . $id;
+$messageTemplates = loadOrderMessageTemplates($pdo, $order['status'], false);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedToken = $_POST['message_token'] ?? null;
     $expectedToken = $_SESSION[$messageTokenKey] ?? null;
@@ -54,13 +56,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     unset($_SESSION[$messageTokenKey]);
-    require __DIR__ . '/order_send_messages.php';
+    require_once __DIR__ . '/../../inc/order_notifications.php';
+    $fields = orderNotificationFields($order, $items, $payments[0] ?? []);
+    $messageResults = [];
+    foreach ($messageTemplates as $channel => $template) {
+        $messageResults[] = sendOrderNotification($channel, $template, $order, $fields);
+    }
+    if (!$messageResults) {
+        $messageResults[] = ['success' => false, 'text' => 'El estado actual del pedido no tiene mensajes configurados.'];
+    }
     $_SESSION[$messageResultKey] = $messageResults;
     header('Location: order_detail.php?id=' . $id, true, 303);
     exit;
 }
 
-$messageToken = $_SESSION[$messageTokenKey] ??= bin2hex(random_bytes(32));
+$messageToken = $messageTemplates ? ($_SESSION[$messageTokenKey] ??= bin2hex(random_bytes(32))) : '';
 $messageResults = $_SESSION[$messageResultKey] ?? [];
 unset($_SESSION[$messageResultKey]);
 
@@ -130,20 +140,23 @@ $transporters = $pdo->query("SELECT id, name FROM transporters WHERE status='act
     </div>
   </div>
 
+  <?php if ($messageTemplates || $messageResults): ?>
   <div class="card card-order">
     <div class="card-body">
-      <p>Envía un correo y un WhatsApp a los datos de contacto de este pedido.</p>
       <?php foreach ($messageResults as $result): ?>
         <div class="alert alert-<?= $result['success'] ? 'success' : 'warning' ?>" role="status">
           <?= htmlspecialchars($result['text'], ENT_QUOTES, 'UTF-8') ?>
         </div>
       <?php endforeach; ?>
-      <form method="post" action="order_detail.php?id=<?= $id ?>" onsubmit="return confirm('¿Enviar mensajes al cliente de este pedido?');">
+      <?php if ($messageTemplates): ?>
+      <form method="post" action="order_detail.php?id=<?= $id ?>" onsubmit="return confirm('¿Enviar los mensajes configurados al cliente de este pedido?');">
         <input type="hidden" name="message_token" value="<?= $messageToken ?>">
         <button type="submit" class="btn btn-primary">Enviar mensajes</button>
       </form>
+      <?php endif; ?>
     </div>
   </div>
+  <?php endif; ?>
 
   <!-- Actualizar estado -->
   <div class="card card-order">
