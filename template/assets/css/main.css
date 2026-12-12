@@ -3538,6 +3538,51 @@ font-family: FontAwesome;
   margin-left: -22px;
   font-size: 6px;
 }
+
+.header-style-1 .header-nav .navbar-default .navbar-collapse .navbar-nav > li > .site-tracking-button,
+.header-nav .navbar-header > .site-tracking-button,
+.footer .footer-bottom .module-body ul li > .site-tracking-button {
+  display: inline-block;
+  max-width: 100%;
+  margin: 7px 0;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.header-nav .navbar-header > .site-tracking-mobile {
+  float: right;
+}
+
+.header-style-1 .header-nav .navbar-default .navbar-collapse .navbar-nav > li > .site-tracking-button:hover,
+.header-style-1 .header-nav .navbar-default .navbar-collapse .navbar-nav > li > .site-tracking-button:focus,
+.header-nav .navbar-header > .site-tracking-button:hover,
+.header-nav .navbar-header > .site-tracking-button:focus,
+.footer .footer-bottom .module-body ul li > .site-tracking-button:hover,
+.footer .footer-bottom .module-body ul li > .site-tracking-button:focus {
+  background: var(--color-secondary);
+  color: var(--color-primary-dark);
+}
+
+.site-tracking-button:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.site-tracking-button i {
+  margin-inline-end: 4px;
+}
+
+.footer .footer-bottom .module-body ul li > .site-tracking-button::before {
+  content: none;
+}
+
 .product-tag .item {
   background-color: #f5f5f5;
   color: var(--color-gray)666;

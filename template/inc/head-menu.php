@@ -172,12 +172,20 @@
   <!-- /.main-header --> 
   
   <!-- ============================================== NAVBAR ============================================== -->
+  <?php
+    $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $trackingPageActive = rtrim($currentPath, '/') === '/track-orders';
+  ?>
   <div class="header-nav animate-dropdown">
     <div class="container">
       <div class="yamm navbar navbar-default" role="navigation">
         <div class="navbar-header">
        <button data-target="#mc-horizontal-menu-collapse" data-toggle="collapse" class="navbar-toggle collapsed" type="button"> 
        <span class="sr-only">Toggle navigation</span> <span class="icon-bar"></span> <span class="icon-bar"></span> <span class="icon-bar"></span> </button>
+          <a class="site-tracking-button site-tracking-mobile hidden-sm hidden-md hidden-lg"
+             href="<?= URLBASE ?>/track-orders"<?= $trackingPageActive ? ' aria-current="page"' : '' ?>>
+            <i class="fa fa-truck" aria-hidden="true"></i> Seguir mi pedido
+          </a>
         </div>
         <div class="nav-bg-class">
           <div class="navbar-collapse collapse" id="mc-horizontal-menu-collapse">
@@ -186,7 +194,6 @@
 				<a href="<?= URLBASE; ?>" class="logo-mini">
               <img src="<?= URLBASE ?><?php echo SITE_LOGO; ?>" alt="Logo" />
             </a>
-              <?php $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);?>
 				<ul class="nav navbar-nav">
 				
 
@@ -238,6 +245,11 @@
 				  <li class="dropdown <?= strpos($currentPath, '/contact') === 0 ? 'active' : '' ?>">
 					<a href="<?= URLBASE; ?>/contact">CONTACTO</a>
 				  </li>
+                  <li class="hidden-xs site-tracking-nav-item">
+                    <a class="site-tracking-button" href="<?= URLBASE ?>/track-orders"<?= $trackingPageActive ? ' aria-current="page"' : '' ?>>
+                      <i class="fa fa-truck" aria-hidden="true"></i> Seguir mi pedido
+                    </a>
+                  </li>
                 <li class="dropdown  navbar-right special-menu"> <a href="<?php echo $sys['special_menu_link'];?>"><?php echo $sys['special_menu_text'];?></a> </li>
               </ul>
               <!-- /.navbar-nav -->
@@ -275,7 +287,7 @@
 }
 
 .cnt-home .header-style-1 .header-nav.sticky .navbar .navbar-nav > li.active a:after,
-.cnt-home .header-style-1 .header-nav.sticky .navbar .navbar-nav > li a:hover:after {
+.cnt-home .header-style-1 .header-nav.sticky .navbar .navbar-nav > li:not(.site-tracking-nav-item) a:hover:after {
   content: "";
   position: absolute;
   top: 92%;

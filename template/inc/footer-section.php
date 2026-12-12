@@ -156,6 +156,11 @@
               <li class="first"><a href="<?= URLBASE; ?>/blog">Blog</a></li>
               <li><a href="<?= URLBASE; ?>/faqs" title="faq">FAQ's</a></li>
               <li><a href="<?= URLBASE; ?>/contact-us">Contacto</a></li>
+              <li>
+                <a class="site-tracking-button" href="<?= URLBASE ?>/track-orders"<?= !empty($trackingPageActive) ? ' aria-current="page"' : '' ?>>
+                  <i class="fa fa-truck" aria-hidden="true"></i> Seguir mi pedido
+                </a>
+              </li>
               
             </ul>
           </div>

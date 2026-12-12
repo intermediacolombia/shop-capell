@@ -109,7 +109,7 @@ $offset = ($pagina-1)*$limit;
 // =====================================================
 // Listado de productos
 // =====================================================
-$sql = "SELECT p.id, p.name, p.slug, p.price, p.discount_price, p.view_before_cart,
+$sql = "SELECT p.id, p.name, p.slug, p.price, p.discount_price, p.view_before_cart, p.short_desc, p.stock,
                pi.path AS main_image
         FROM products p
         INNER JOIN product_category pc ON pc.product_id=p.id
@@ -477,7 +477,6 @@ $catBanner = $stmt->fetch();
                       </a>
                     </h3>
                     <div class="rating rateit-small"></div>
-                    <div class="description"><?= htmlspecialchars($p['short_desc'] ?? '') ?></div>
                     <div class="product-price">
                       <span class="price">$<?= number_format($finalPrice, 0) ?></span>
                       <?php if($oldPrice): ?>
@@ -515,84 +514,7 @@ $catBanner = $stmt->fetch();
     </div>
     <!-- /.tab-pane -->
     
-    <!-- List view -->
-    <div class="tab-pane" id="list-container">
-      <div class="category-product">
-        <?php foreach($products as $p): ?>
-          <?php
-            $slug = urlencode($p['slug']);
-            $oldPrice    = (float)$p['price'];
-            $finalPrice  = (float)($p['discount_price'] ?: $p['price']);
-            $descuento   = ($oldPrice > 0 && $finalPrice < $oldPrice)
-                            ? round((($oldPrice - $finalPrice) / $oldPrice) * 100)
-                            : 0;
-          ?>
-          <div class="category-product-inner">
-            <div class="products">
-              <div class="product-list product">
-                <div class="row product-list-row">
-                  
-                  <!-- Imagen -->
-                  <div class="col col-sm-4 col-lg-4">
-                    <div class="product-image">
-                      <div class="image">
-                        <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>">
-                          <img src="<?= URLBASE . '/' . htmlspecialchars($p['main_image']) ?>" 
-                               alt="<?= htmlspecialchars($p['name']) ?>">
-                        </a>
-                      </div>
-                      <?php if($descuento > 0): ?>
-                        <div class="tag sale"><span>-<?= $descuento ?>%</span></div>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-
-                  <!-- Info -->
-                  <div class="col col-sm-8 col-lg-8">
-                    <div class="product-info">
-                      <h3 class="name">
-                        <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>">
-                          <?= htmlspecialchars($p['name']) ?>
-                        </a>
-                      </h3>
-                      <div class="rating rateit-small"></div>
-                      <div class="product-price"> 
-                        <span class="price">$<?= number_format($finalPrice, 0) ?></span>
-                        <?php if($descuento > 0): ?>
-                          <span class="price-before-discount">$<?= number_format($oldPrice, 0) ?></span>
-                        <?php endif; ?>
-                      </div>
-                      <div class="description m-t-10">
-                        <?= htmlspecialchars($p['short_desc'] ?? '') ?>
-                      </div>
-
-                      <!-- Botón principal -->
-                      <div class="cart clearfix animate-effect mt-3">
-                        <div class="action">
-                          <?php if ((int)$p['view_before_cart'] === 1): ?>
-                            <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>" class="btn btn-primary">
-                              <i class="fa-solid fa-eye"></i> Ver producto
-                            </a>
-                          <?php else: ?>
-                            <button class="btn btn-primary add-to-cart-btn-single"
-                                    data-slug="<?= htmlspecialchars($p['slug']) ?>"
-                                    data-qty="1">
-                              <i class="fas fa-shopping-cart"></i> Agregar al carrito
-                            </button>
-                          <?php endif; ?>
-                        </div>
-                      </div>
-
-                    </div>
-                  </div>
-                </div><!-- /.row -->
-              </div><!-- /.product-list -->
-            </div><!-- /.products -->
-          </div><!-- /.category-product-inner -->
-        <?php endforeach; ?>
-      </div><!-- /.category-product -->
-    </div>
-    <!-- /.tab-pane #list-container -->
+    <?php include __DIR__ . '/widgets/catalog-list.php'; ?>
 
   </div><!-- /.tab-content -->
 
