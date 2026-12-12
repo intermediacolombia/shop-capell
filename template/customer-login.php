@@ -1,15 +1,15 @@
 <?php
 require_once __DIR__ . '/../inc/customer_auth.php';
 customerStartSession();
-if (customerUser($pdo)) {
+if (empty($customerModalEmbed) && customerUser($pdo)) {
     header('Location: ' . URLBASE . '/customer-dashboard');
     exit;
 }
 $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
 ?>
-<div class="customer-auth-page">
+<div id="customer-login-modal" class="customer-auth-page<?= !empty($customerModalEmbed) ? ' customer-auth-global is-hidden' : '' ?>">
     <div class="customer-auth-card">
-        <a class="customer-auth-close" href="<?= URLBASE ?>/" aria-label="Cerrar">&times;</a>
+        <a class="customer-auth-close" href="<?= !empty($customerModalEmbed) ? '#' : URLBASE . '/' ?>" aria-label="Cerrar" data-customer-login-close>&times;</a>
         <div class="customer-auth-brand"><img src="<?= URLBASE . SITE_LOGO ?>" alt="<?= htmlspecialchars(NOMBRE_TIENDA, ENT_QUOTES, 'UTF-8') ?>"></div>
         <div id="customerAuthNotice" class="customer-auth-notice" hidden></div>
         <div class="customer-auth-slides">
@@ -45,6 +45,22 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
 <style>
 .customer-auth-page{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px 15px;background:rgba(31,40,35,.63);backdrop-filter:blur(7px);overflow-y:auto}.customer-auth-card{position:relative;width:min(100%,480px);padding:38px;background:#fff;border:1px solid #eee9df;border-radius:24px;box-shadow:0 24px 75px rgba(15,20,17,.3);overflow:hidden}.customer-auth-close{position:absolute;right:17px;top:13px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:#7e887f;background:#f4f6f2;text-decoration:none;font-size:1.45rem;line-height:1}.customer-auth-close:hover{background:#28362e;color:#fff}.customer-auth-brand{text-align:center;margin-bottom:25px}.customer-auth-brand img{width:125px;max-height:85px;object-fit:contain}.customer-auth-kicker{color:#ad8d45;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.customer-auth-card h1{margin:10px 0;color:#28342d;font-size:2rem;font-weight:800;letter-spacing:-.05em}.customer-auth-card p{color:#7d867f;line-height:1.55}.customer-auth-slides{position:relative;min-height:360px}.customer-auth-step{position:absolute;inset:0;width:100%;transition:transform .42s ease,opacity .32s ease}.customer-auth-step[hidden]{display:block;opacity:0;pointer-events:none;transform:translateX(105%)}.customer-auth-step:not([hidden]){opacity:1;transform:translateX(0)}.customer-auth-form{display:grid;gap:10px;margin-top:24px}.customer-auth-form label{color:#49544c;font-size:.78rem;font-weight:700}.customer-auth-form input{min-height:46px;border:1px solid #e3e6df;border-radius:11px;padding:10px 13px}.customer-auth-form input[type=hidden]{display:none}.customer-otp-boxes{display:flex;justify-content:center;gap:9px;margin:7px 0}.customer-otp-boxes .customer-otp-box{width:52px;height:60px;min-height:60px;padding:0;text-align:center;font-size:1.55rem;font-weight:800;color:#28362e;border:1px solid #dfe5dc;border-radius:13px;background:#fbfcfa;box-shadow:inset 0 1px 2px rgba(0,0,0,.03);transition:border-color .2s,box-shadow .2s,transform .2s}.customer-otp-boxes .customer-otp-box:focus{outline:0;border-color:#c7a957;box-shadow:0 0 0 4px rgba(199,169,87,.18);transform:translateY(-2px)}.btn-customer-auth{width:100%;margin-top:8px!important;padding:13px!important;border:0!important;border-radius:11px!important;background:#28362e!important;color:#fff!important;font-weight:700!important}.btn-customer-auth:hover{background:#3e5547!important}.customer-auth-link{display:block;margin:18px auto 0;border:0;background:none;color:#8c7138;font-weight:700}.customer-auth-notice{padding:12px 14px;margin-bottom:18px;border-radius:11px;background:#fff4d6;color:#715c29;font-size:.85rem}.customer-auth-notice.is-error{background:#fae7e8;color:#984f56}.customer-resend-hint{display:block;text-align:center;margin-top:12px;color:#929a93}.customer-auth-link:disabled{color:#aeb5ae;cursor:not-allowed}@media(max-width:575px){.customer-auth-page{padding:15px 10px}.customer-auth-card{padding:30px 22px 24px}.customer-auth-card h1{font-size:1.7rem}.customer-auth-slides{min-height:355px}.customer-otp-boxes{gap:5px}.customer-otp-boxes .customer-otp-box{width:42px;height:53px;min-height:53px}}
 </style>
+<style>
+@keyframes customerModalBackdrop{from{opacity:0}to{opacity:1}}
+@keyframes customerModalCard{0%{opacity:0;transform:translateY(22px) scale(.94)}70%{transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.customer-auth-page{animation:customerModalBackdrop .3s ease both}.customer-auth-page.is-hidden{display:none!important}
+.customer-auth-card{animation:customerModalCard .52s cubic-bezier(.2,.8,.2,1) both}
+.customer-auth-card:before{content:'';position:absolute;inset:-2px;border-radius:26px;padding:2px;background:linear-gradient(135deg,rgba(221,198,134,.75),rgba(255,255,255,0),rgba(200,138,170,.4));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.customer-auth-card p{font-size:1rem;line-height:1.7}
+.customer-auth-form label{font-size:.95rem}
+.customer-auth-form input:not([type=hidden]){font-size:1rem;min-height:52px}
+.btn-customer-auth{font-size:1rem!important;min-height:52px}
+.customer-auth-link{font-size:.92rem}
+.customer-auth-notice{font-size:.95rem;line-height:1.5}
+.customer-resend-hint{font-size:.9rem}
+@media(max-width:575px){.customer-auth-card p{font-size:.95rem}.customer-auth-form label{font-size:.9rem}.customer-auth-form input:not([type=hidden]){font-size:.95rem}.btn-customer-auth{font-size:.95rem!important}}
+</style>
+<style>.customer-login-modal-holder{display:contents!important}</style>
 <script>
 (() => {
     const base = '<?= URLBASE ?>';
@@ -60,6 +76,9 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
     const codeInput = document.getElementById('customerCode');
     let submittedPhone = '';
     let timer = null;
+    document.querySelectorAll('[data-customer-login-open]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); document.getElementById('customer-login-modal')?.classList.remove('is-hidden'); }));
+    document.querySelectorAll('[data-customer-login-close]').forEach((link) => link.addEventListener('click', (event) => { if (link.getAttribute('href') === '#') { event.preventDefault(); document.getElementById('customer-login-modal')?.classList.add('is-hidden'); } }));
+    document.getElementById('customer-login-modal')?.addEventListener('click', (event) => { if (event.target.id === 'customer-login-modal' && document.getElementById('customer-login-modal').classList.contains('customer-auth-global')) document.getElementById('customer-login-modal').classList.add('is-hidden'); });
     const show = (message, error = false) => { notice.textContent = message; notice.hidden = !message; notice.classList.toggle('is-error', error); };
     const countdown = (seconds) => {
         clearInterval(timer); resend.disabled = true; let remaining = Math.max(0, Number(seconds) || 180);

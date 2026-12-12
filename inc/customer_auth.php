@@ -103,14 +103,14 @@ function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '',
     }
     if (!$user) return ['ok' => false, 'msg' => 'No encontramos una cuenta con ese correo. Verifica los datos o regístrate primero.'];
 
-    $last = $pdo->prepare('SELECT created_at FROM customer_otp_codes WHERE phone = ? ORDER BY id DESC LIMIT 1');
+    // El límite de 3 minutos aplica únicamente al último código aún pendiente.
+    // Después de verificarlo y cerrar sesión, el cliente puede volver a solicitar acceso.
+    // Se calcula dentro de MySQL para evitar desfases entre la zona horaria de PHP y la de la BD.
+    $last = $pdo->prepare('SELECT GREATEST(0, 180 - TIMESTAMPDIFF(SECOND, created_at, NOW())) AS remaining FROM customer_otp_codes WHERE phone = ? AND consumed_at IS NULL ORDER BY id DESC LIMIT 1');
     $last->execute([$dialCode . $phone]);
-    $lastCreated = $last->fetchColumn();
-    if ($lastCreated) {
-        $remaining = 180 - (time() - strtotime((string)$lastCreated));
-        if ($remaining > 0) {
-            return ['ok' => false, 'msg' => 'Ya enviamos un código recientemente. Podrás solicitar otro en ' . ceil($remaining / 60) . ' minuto(s).', 'retry_after' => $remaining, 'masked_phone' => customerMaskPhone($dialCode . $phone)];
-        }
+    $remaining = (int)($last->fetchColumn() ?: 0);
+    if ($remaining > 0) {
+        return ['ok' => false, 'msg' => 'Ya enviamos un código recientemente. Podrás solicitar otro en ' . ceil($remaining / 60) . ' minuto(s).', 'retry_after' => $remaining, 'masked_phone' => customerMaskPhone($dialCode . $phone)];
     }
 
     $code = (string)random_int(100000, 999999);
@@ -120,6 +120,7 @@ function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '',
     $message = "Hola {$user['first_name']} 👋\n\nTu código de acceso a Capell B5 es: *{$code}*\n\nEste código vence en 10 minutos. Si no lo solicitaste, ignora este mensaje.";
     [$ok, $httpCode, , $error] = sendWhatsAppMessage('+' . $dialCode . $phone, $message);
     if (!$ok) {
+        $pdo->prepare('UPDATE customer_otp_codes SET consumed_at = NOW() WHERE phone = ? AND consumed_at IS NULL')->execute([$dialCode . $phone]);
         return ['ok' => false, 'msg' => $httpCode ? "No se pudo enviar el código (HTTP {$httpCode})." : 'No se pudo conectar con WhatsApp.', 'error' => $error];
     }
     $_SESSION['customer_otp_phone'] = $dialCode . $phone;

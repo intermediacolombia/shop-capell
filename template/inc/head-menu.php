@@ -60,7 +60,8 @@
 	</li> 		  
     <?php endif; ?>
 	<?php require_once __DIR__ . '/../../inc/customer_auth.php'; $customerHeader = customerUser($pdo); ?>
-	<li class="customer-account-link"><a href="<?= URLBASE ?>/<?= $customerHeader ? 'customer-dashboard' : 'customer-login' ?>"><i class="fa fa-user"></i> <span><?= $customerHeader ? 'MI CUENTA' : 'INICIAR SESIÓN' ?></span></a></li>
+	<li class="customer-account-link"><a href="<?= $customerHeader ? URLBASE . '/customer-dashboard' : '#customer-login-modal' ?>" <?= !$customerHeader ? 'data-customer-login-open' : '' ?>><i class="fa fa-user"></i> <span><?= $customerHeader ? 'MI CUENTA' : 'INICIAR SESIÓN' ?></span></a></li>
+	<?php if (!$customerHeader && (($_GET['page'] ?? '') !== 'customer-login')): ?><li class="customer-login-modal-holder"><?php $customerModalEmbed = true; require __DIR__ . '/../customer-login.php'; unset($customerModalEmbed); ?></li><?php endif; ?>
 	<li><a href="#"><span>DISTRIBUIDOR</span></a></li>
 	<li><a href="#"><span>FAQS</span></a></li>
 			  
