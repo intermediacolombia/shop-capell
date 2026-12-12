@@ -103,103 +103,84 @@ exit();
 
 
 <!DOCTYPE html>
-
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login</title>
- 
-  <!-- Bootstrap CSS -->
+  <title>Iniciar sesi&oacute;n | Capell B5</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <!-- Font Awesome para íconos -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <style>
-    body {
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("<?php echo $url;?>/admin/images/background.jpg") no-repeat center center fixed;
-  background-size: cover;
-}
-
-    .login-card {
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-      padding: 20px;
-      background-color: #fff;
-    }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>/admin/assets/css/login.css?v=<?= filemtime(__DIR__ . '/../assets/css/login.css') ?>">
 </head>
-<body>
-	
-  <div class="container d-flex align-items-center justify-content-center" style="min-height: 100vh;">
-    <div class="login-card w-100" style="max-width: 400px;">
-      <div class="text-center">
-        <img src="<?php echo $url;?>/admin/assets/images/logo.png" alt="Logo" class="img-fluid mb-3" style="max-width:150px;">
+<body class="admin-login">
+  <main class="login-shell">
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="login-brand">
+        <img src="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>/admin/assets/images/logo.png" alt="Capell B5" width="104" height="79">
       </div>
-      <h3 class="text-center mb-4">Iniciar Sesión</h3>
-      
-      <!-- Alertas de Bootstrap para mensajes de sesión -->
-      <?php if(isset($_SESSION['error'])): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-          <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
-          <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-      <?php endif; ?>
-      <?php if(isset($_SESSION['success'])): ?>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-          <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
-          <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-      <?php endif; ?>
 
-      <form method="post" action="" class="needs-validation" novalidate>
-        <!-- Campo de nombre de usuario con ícono -->
-        <div class="form-group">
-          <label for="username">Nombre de Usuario</label>
-          <div class="input-group">
-            <div class="input-group-prepend">
-              <span class="input-group-text"><i class="fa fa-user"></i></span>
-            </div>
-            <input type="text" class="form-control" id="username" name="username" required oninput="this.value = this.value.toLowerCase()">
+      <div class="login-content">
+        <p class="login-context">Panel de administraci&oacute;n</p>
+        <h1 id="login-title">Iniciar sesi&oacute;n</h1>
+
+        <?php if (isset($_SESSION['error'])): ?>
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+              <span aria-hidden="true">&times;</span>
+            </button>
           </div>
-          <div class="invalid-feedback">Ingrese su nombre de usuario.</div>
-        </div>
-        <!-- Campo de contraseña con ícono y botón para alternar visibilidad -->
-        <div class="form-group">
-          <label for="password">Contraseña</label>
-          <div class="input-group">
-            <div class="input-group-prepend">
-              <span class="input-group-text"><i class="fa fa-lock"></i></span>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['success'])): ?>
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        <?php endif; ?>
+
+        <form method="post" action="" class="needs-validation" novalidate>
+          <div class="form-group">
+            <label for="username">Nombre de usuario</label>
+            <div class="login-field">
+              <i class="fa fa-user login-field-icon" aria-hidden="true"></i>
+              <input type="text" class="form-control" id="username" name="username" autocomplete="username" required oninput="this.value = this.value.toLowerCase()">
+              <div class="invalid-feedback">Ingrese su nombre de usuario.</div>
             </div>
-            <input type="password" class="form-control" id="password" name="password" required>
-            <div class="input-group-append">
-              <button class="btn btn-outline-secondary toggle-password" type="button" data-target="#password">
-                <i class="fa fa-eye"></i>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contrase&ntilde;a</label>
+            <div class="login-field">
+              <i class="fa fa-lock login-field-icon" aria-hidden="true"></i>
+              <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+              <button class="btn toggle-password" type="button" data-target="#password" aria-label="Mostrar u ocultar contrase&ntilde;a" aria-controls="password">
+                <i class="fa fa-eye" aria-hidden="true"></i>
               </button>
+              <div class="invalid-feedback">Ingrese su contrase&ntilde;a.</div>
             </div>
           </div>
-          <div class="invalid-feedback">Ingrese su contraseña.</div>
-        </div>
-		  
-		  <div class="form-group form-check">
-  <input type="checkbox" class="form-check-input" id="remember_me" name="remember_me" value="1">
-  <label class="form-check-label" for="remember_me">Mantener la sesión iniciada</label>
-</div>
-		  <!-- En tu página de login, justo debajo del formulario -->
-<p><a href="forgot_password.php">¿Olvidaste tu contraseña?</a></p>
 
+          <div class="login-options">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="remember_me" name="remember_me" value="1">
+              <label class="form-check-label" for="remember_me">Mantener la sesi&oacute;n iniciada</label>
+            </div>
+            <a href="forgot_password.php">&iquest;Olvidaste tu contrase&ntilde;a?</a>
+          </div>
 
-		  
-		  
-		  
-        <button type="submit" class="btn btn-primary btn-block">Iniciar Sesión</button>
-      </form>
+          <button type="submit" class="btn btn-block login-submit">Iniciar sesi&oacute;n</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="login-photo">
+      <img src="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>/admin/images/background.jpg" alt="" width="960" height="1280">
     </div>
-  </div>
-  
+  </main>
+
   <!-- jQuery y Bootstrap JS -->
   <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
