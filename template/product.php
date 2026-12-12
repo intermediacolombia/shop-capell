@@ -264,6 +264,7 @@ $page_canonical = URLBASE . "/producto/" . urlencode($product['slug']);
 
 								</div><!-- /.row -->
 							</div><!-- /.price-container -->
+							<div class="customer-favorite-action"><button type="button" class="btn btn-default" data-favorite-product="<?= (int)$product['id'] ?>"><i class="fa fa-heart-o"></i> Guardar en favoritos</button></div>
 
 							<div class="quantity-container info-container">
   <div class="row">
@@ -646,6 +647,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // Estado inicial
     clampAndPaint();
   });
+});
+</script>
+
+<script>
+document.querySelector('[data-favorite-product]')?.addEventListener('click', async function(){
+  const button=this, fd=new FormData(); fd.append('product_id', button.dataset.favoriteProduct);
+  const response=await fetch('<?= URLBASE ?>/actions/customer_favorite_toggle.php',{method:'POST',body:fd}); const data=await response.json();
+  if(data.ok){button.classList.toggle('is-saved',data.saved);button.innerHTML=data.saved?'<i class="fa fa-heart"></i> Guardado en favoritos':'<i class="fa fa-heart-o"></i> Guardar en favoritos';}
+  else if(response.status===401){window.location.href='<?= URLBASE ?>/customer-login';}
+  else if(data.msg) alert(data.msg);
 });
 </script>
 

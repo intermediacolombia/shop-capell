@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../inc/config.php';
+require_once __DIR__ . '/../inc/customer_cart.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -90,6 +91,7 @@ if ($changed && empty($removed) && empty($clamped)) {
 if (!$changed) {
     setFlash('info', 'No se realizaron cambios en el carrito');
 }
+if (!empty($_SESSION['customer_user_id'])) customerCartPersist($pdo, (int)$_SESSION['customer_user_id']);
 
 // Volver
 echo "<script>history.back();</script>";

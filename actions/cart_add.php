@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../inc/config.php';
+require_once __DIR__ . '/../inc/customer_cart.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -113,6 +114,7 @@ try {
     }
 
     // Totales
+    if (!empty($_SESSION['customer_user_id'])) customerCartPersist($pdo, (int)$_SESSION['customer_user_id']);
     $cartCount = array_sum(array_column($_SESSION['cart'], 'qty'));
     $cartTotal = array_reduce($_SESSION['cart'], function($c, $i) {
         return $c + ($i['price'] * $i['qty']);

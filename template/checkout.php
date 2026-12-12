@@ -1,6 +1,16 @@
 <?php
 require_once __DIR__ . '/../inc/config.php';
 require_once __DIR__ . '/../inc/cart_functions.php';
+require_once __DIR__ . '/../inc/customer_auth.php';
+customerStartSession();
+$checkoutCustomer = customerUser($pdo);
+$checkoutAddresses = [];
+if ($checkoutCustomer) {
+    $addressStmt = $pdo->prepare('SELECT * FROM user_addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
+    $addressStmt->execute([(int)$checkoutCustomer['id']]);
+    $checkoutAddresses = $addressStmt->fetchAll(PDO::FETCH_ASSOC);
+}
+$checkoutPrimaryAddress = $checkoutAddresses[0] ?? [];
 
 // =======================
 // Variables SEO dinámicas
@@ -104,19 +114,19 @@ foreach ($cart as $it) {
             <h4 class="mb-3">Datos personales</h4>
             <div class="form-group mb-3">
               <label>Nombres *</label>
-              <input type="text" name="first_name" class="form-control modern-input required" required>
+              <input type="text" name="first_name" class="form-control modern-input required" required value="<?= htmlspecialchars($checkoutCustomer['first_name'] ?? '') ?>">
             </div>
             <div class="form-group mb-3">
               <label>Apellidos *</label>
-              <input type="text" name="last_name" class="form-control modern-input required" required>
+              <input type="text" name="last_name" class="form-control modern-input required" required value="<?= htmlspecialchars($checkoutCustomer['last_name'] ?? '') ?>">
             </div>
             <div class="form-group mb-3">
               <label>Correo electrónico *</label>
-              <input type="email" name="email" class="form-control modern-input required" required>
+              <input type="email" name="email" class="form-control modern-input required" required value="<?= htmlspecialchars($checkoutCustomer['email'] ?? '') ?>">
             </div>
             <div class="form-group mb-3">
               <label>Documento de Identidad *</label>
-              <input type="number" name="cc_number" class="form-control modern-input required" required>
+              <input type="number" name="cc_number" class="form-control modern-input required" required value="<?= htmlspecialchars($checkoutCustomer['cc_number'] ?? '') ?>">
             </div>
             <div class="form-group mb-3">
   <label>Fecha de nacimiento *</label>
@@ -133,21 +143,22 @@ foreach ($cart as $it) {
     </select>
     
   </div>
-  <input type="hidden" name="birth_date" id="birth_date">
+  <input type="hidden" name="birth_date" id="birth_date" value="<?= htmlspecialchars($checkoutCustomer['birth_date'] ?? '') ?>">
 </div>    
 			  
 			  
 			  <div class="form-group mb-3">
               <label for="phone_input">Teléfono Celular *</label>
-              <input id="phone_input" type="tel" class="form-control modern-input required" required>
-              <input type="hidden" name="dial_code" id="dial_code">
-              <input type="hidden" name="phone" id="phone">
+              <input id="phone_input" type="tel" class="form-control modern-input required" required value="<?= htmlspecialchars($checkoutCustomer['phone'] ?? '') ?>">
+              <input type="hidden" name="dial_code" id="dial_code" value="<?= htmlspecialchars($checkoutCustomer['dial_code'] ?? '') ?>">
+              <input type="hidden" name="phone" id="phone" value="<?= htmlspecialchars($checkoutCustomer['phone'] ?? '') ?>">
               <input type="hidden" name="phone_full" id="phone_full">
             </div>
           </div>
 
           <!-- Paso 2 -->
           <div class="form-step card p-4 shadow-sm">
+            <?php if ($checkoutAddresses): ?><div class="checkout-saved-addresses"><strong>Usar una dirección guardada</strong><?php foreach ($checkoutAddresses as $savedAddress): ?><label><input type="radio" name="saved_address" value="<?= (int)$savedAddress['id'] ?>" data-address='<?= htmlspecialchars(json_encode($savedAddress, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>' <?= (int)$savedAddress['id'] === (int)($checkoutPrimaryAddress['id'] ?? 0) ? 'checked' : '' ?>> <?= htmlspecialchars($savedAddress['address_line'] . ' · ' . $savedAddress['city']) ?><?= $savedAddress['is_default'] ? ' (Principal)' : '' ?></label><?php endforeach; ?><button type="button" class="btn btn-default btn-sm" id="newCheckoutAddress">+ Agregar nueva dirección</button></div><?php endif; ?>
             <h4 class="mb-3">Dirección de envío</h4>
             <div class="form-group mb-3">
               <label>Departamento *</label>
@@ -484,6 +495,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prevBtn) prevBtn.addEventListener('click', () => setTimeout(updateSidebarButton, 100));
 });
 </script>
+
+<?php if ($checkoutAddresses): ?>
+<style>
+.checkout-saved-addresses{display:grid;gap:8px;padding:14px;margin-bottom:18px;border:1px solid #e7ebe4;border-radius:12px;background:#fafbf8}.checkout-saved-addresses strong{color:#37463c;font-size:.85rem}.checkout-saved-addresses label{display:block;padding:9px 10px;border-radius:8px;color:#667269;font-size:.82rem;cursor:pointer}.checkout-saved-addresses label:hover{background:#f7efd7}.checkout-saved-addresses button{justify-self:start;margin-top:4px}
+@media(max-width:575px){.checkout-saved-addresses{padding:11px}.checkout-saved-addresses label{font-size:.76rem}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const dep=document.getElementById('department'),city=document.getElementById('city');
+ const fillAddress=(data)=>{if(!data)return; const set=(name,value)=>{const el=document.querySelector('[name="'+name+'"]');if(el)el.value=value||''};set('address_line',data.address_line);set('postal_code',data.postal_code);set('directions',data.directions);if(dep){dep.value=data.department||'';dep.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(city)city.value=data.city||'';if(city)city.dispatchEvent(new Event('change',{bubbles:true}))},250)}};
+ document.querySelectorAll('input[name="saved_address"]').forEach(r=>r.addEventListener('change',()=>fillAddress(JSON.parse(r.dataset.address||'{}'))));
+ const selected=document.querySelector('input[name="saved_address"]:checked');if(selected)fillAddress(JSON.parse(selected.dataset.address||'{}'));
+ document.getElementById('newCheckoutAddress')?.addEventListener('click',()=>{document.querySelectorAll('input[name="saved_address"]').forEach(r=>r.checked=false);['address_line','postal_code','directions'].forEach(n=>{const el=document.querySelector('[name="'+n+'"]');if(el)el.value=''});if(dep)dep.value='';if(city)city.innerHTML='<option value="">Seleccione</option>'});
+});
+</script>
+<?php endif; ?>
 
 
 <?php if ($subtotal < FREE_SHIPPING || FREE_SHIPPING == 0): ?>
