@@ -19,7 +19,11 @@ require_once __DIR__ . '/clients_controller.php'; // SELECT * FROM users WHERE s
 <?php require_once __DIR__ . '/../inc/menu.php'; ?>
 
 <div class="container-fluid">
-  <div class="d-flex justify-content-end mb-3">
+  <div class="d-flex justify-content-between align-items-center page-heading mb-4">
+  <div>
+    <span class="page-kicker">Gestión de la tienda</span>
+    <h1 class="page-title"><i class="fas fa-users me-2"></i> Clientes</h1>
+  </div>
   <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#newClientModal">
     <i class="fas fa-user-plus me-1"></i> Nuevo Cliente
   </button>
