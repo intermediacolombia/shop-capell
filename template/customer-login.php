@@ -101,7 +101,7 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
     const show = (message, error = false) => { notice.textContent = message; notice.hidden = !message; notice.classList.toggle('is-error', error); };
     const countdown = (seconds) => {
         clearInterval(timer); resend.disabled = true; let remaining = Math.max(0, Number(seconds) || 180);
-        const tick = () => { if (remaining <= 0) { clearInterval(timer); resend.disabled = false; resend.textContent = 'Solicitar un nuevo código'; hint.textContent = 'Ya puedes solicitar un nuevo código.'; return; } const label = 'Solicitar un nuevo código en ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0'); resend.textContent = label; hint.textContent = label; remaining -= 1; };
+        const tick = () => { if (remaining <= 0) { clearInterval(timer); resend.disabled = false; resend.textContent = 'Solicitar un nuevo código'; hint.textContent = ''; return; } const label = 'Solicitar un nuevo código en ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0'); resend.textContent = label; hint.textContent = ''; remaining -= 1; };
         tick(); timer = setInterval(tick, 1000);
     };
     const request = async () => {
