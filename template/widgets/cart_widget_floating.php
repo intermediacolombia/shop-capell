@@ -40,7 +40,7 @@ if ($cartCount === 0) {
           $price = (float)($item['price'] ?? 0);
           $name = htmlspecialchars($item['name'] ?? 'Producto', ENT_QUOTES, 'UTF-8');
           $slug = rawurlencode((string)($item['slug'] ?? ''));
-          $image = htmlspecialchars(URLBASE . (($item['image'] ?? '') ?: '/template/assets/images/blank.gif'), ENT_QUOTES, 'UTF-8');
+          $image = htmlspecialchars(rtrim(URLBASE, '/') . '/' . ltrim((string)(($item['image'] ?? '') ?: '/template/assets/images/blank.gif'), '/'), ENT_QUOTES, 'UTF-8');
       ?>
         <div class="cb5-cart-item">
           <img src="<?= $image ?>" alt="" class="cb5-cart-thumb">

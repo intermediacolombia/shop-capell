@@ -32,7 +32,7 @@ foreach ($cart as $item) {
             <div class="col-xs-4">
               <div class="image">
                 <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($item['slug']) ?>">
-                  <img src="<?= URLBASE . $item['image'] ?>" alt="<?= htmlspecialchars($item['name']) ?>">
+                  <img src="<?= rtrim(URLBASE, '/') . '/' . ltrim((string)($item['image'] ?? '/template/assets/images/blank.gif'), '/') ?>" alt="<?= htmlspecialchars($item['name']) ?>">
                 </a>
               </div>
             </div>
