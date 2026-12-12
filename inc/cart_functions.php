@@ -1,14 +1,16 @@
 <?php
 // /inc/cart_functions.php
+require_once __DIR__ . '/coupon_functions.php';
 
 function calcularCarrito(PDO $pdo): array {
     $cart     = $_SESSION['cart'] ?? [];
     $total    = 0.0;
     $discount = 0.0;
     $couponCode = null;
+    $couponType = null;
 
     if (!$cart) {
-        return ['items'=>[], 'total'=>0, 'discount'=>0, 'grandTotal'=>0, 'coupon'=>null];
+        return ['items'=>[], 'total'=>0, 'discount'=>0, 'grandTotal'=>0, 'coupon'=>null, 'couponType'=>null];
     }
 
     // Stocks actuales
@@ -47,9 +49,11 @@ function calcularCarrito(PDO $pdo): array {
             $valid = (empty($c['start_at']) || $today >= $c['start_at'])
                   && (empty($c['end_at'])   || $today <= $c['end_at']);
             if ($valid) {
-                $eligibleSubtotal = $total; // simplificado (ya tienes lógica avanzada en coupon_apply)
+                $eligible = couponEligibleItems($pdo, $c, $cart);
+                $eligibleSubtotal = $eligible['subtotal'];
                 $couponCode = $c['code'];
                 $type   = strtolower($cinfo['type']);
+                $couponType = $type;
                 $value  = (float)$cinfo['value'];
                 $cap    = isset($cinfo['max_discount']) ? (float)$cinfo['max_discount'] : null;
                 $minC   = (float)($cinfo['min_cart'] ?? 0);
@@ -68,7 +72,8 @@ function calcularCarrito(PDO $pdo): array {
         'total'      => $total,
         'discount'   => $discount,
         'grandTotal' => max(0, $total - $discount),
-        'coupon'     => $couponCode
+        'coupon'     => $couponCode,
+        'couponType' => $couponType
     ];
 }
 

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../inc/config.php';
+require_once __DIR__ . '/../inc/coupon_functions.php';
 
 $BASE = defined('URLBASE') ? URLBASE : (isset($url) ? $url : '');
 $cart = $_SESSION['cart'] ?? [];
@@ -57,7 +58,8 @@ if (!empty($_SESSION['applied_coupon']) && $total > 0) {
     $st = $pdo->prepare("SELECT * FROM coupons WHERE id=? AND status='active' LIMIT 1");
     $st->execute([(int)$cinfo['coupon_id']]);
     if ($c=$st->fetch()) {
-      $eligibleSubtotal = $total;
+      $eligible = couponEligibleItems($pdo, $c, $cart);
+      $eligibleSubtotal = $eligible['subtotal'];
       $val=(float)($cinfo['value']??$c['value']);
       $cap=(float)($cinfo['max_discount']??$c['max_discount']??0);
       if ($couponType==='percent') $discount=$eligibleSubtotal*($val/100.0);

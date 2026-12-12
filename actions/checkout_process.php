@@ -119,7 +119,7 @@ $freeShippingMin = (int)FREE_SHIPPING;
 $subtotal        = (float)$cartData['total']; // antes del cupón
 // (Opcional) Puedes loguear diferencias por seguridad
 // if (abs($shipping_amount_post - $shipping_amount) > 0.01) { /* registrar intento de tampering */ }
-if (!empty($_SESSION['applied_coupon']) && ($_SESSION['applied_coupon']['type'] ?? '') === 'free_shipping') {
+if (($cartData['couponType'] ?? '') === 'free_shipping') {
   $shipping_label = 'Envío gratis' . (isset($_SESSION['applied_coupon']['code']) ? ' ('.$_SESSION['applied_coupon']['code'].')' : '');
   $shipping_amount = 0.0;
   $shipping_rate_id = null;
@@ -212,6 +212,18 @@ try {
   $discount        = (float)$cartData['discount'];    // valor del descuento
   $grandTotalBase  = (float)$cartData['grandTotal'];  // después del cupón (sin envío)
   $couponCode      = $cartData['coupon'] ?? null;
+  if ($couponCode) {
+    $couponLimit = $pdo->prepare("SELECT id, usage_limit_per_user FROM coupons WHERE code = ? LIMIT 1");
+    $couponLimit->execute([$couponCode]);
+    $couponRow = $couponLimit->fetch();
+    if ($couponRow && (int)$couponRow['usage_limit_per_user'] > 0) {
+      $usage = $pdo->prepare("SELECT COUNT(*) FROM coupon_usages WHERE coupon_id = ? AND user_id = ?");
+      $usage->execute([(int)$couponRow['id'], $user_id]);
+      if ((int)$usage->fetchColumn() >= (int)$couponRow['usage_limit_per_user']) {
+        throw new RuntimeException('Este cupón ya alcanzó el límite de uso para este cliente.');
+      }
+    }
+  }
 
   // Envío calculado en servidor
   $grandTotal = max(0, $grandTotalBase + $shipping_amount);

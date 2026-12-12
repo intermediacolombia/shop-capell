@@ -8,6 +8,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../inc/config.php';
+require_once __DIR__ . '/../inc/coupon_functions.php';
 
 function jexit(array $payload, int $code = 200){
   http_response_code($code);
@@ -37,6 +38,14 @@ try {
   $st->execute([$code]);
   $coupon = $st->fetch();
   if (!$coupon) jexit(['ok'=>false,'msg'=>'Cupón inválido o inactivo.'], 404);
+
+  if ($coupon['usage_limit'] !== null) {
+    $used = $pdo->prepare("SELECT COUNT(*) FROM coupon_usages WHERE coupon_id = ?");
+    $used->execute([(int)$coupon['id']]);
+    if ((int)$used->fetchColumn() >= (int)$coupon['usage_limit']) {
+      jexit(['ok'=>false,'msg'=>'Este cupón ya alcanzó su límite de uso.'], 400);
+    }
+  }
 
   // Vigencia
   $today = date('Y-m-d H:i:s');
@@ -91,14 +100,13 @@ try {
     }
   }
 
+  // Recalcular con la misma regla que usa el carrito y el checkout.
+  $eligible = couponEligibleItems($pdo, $coupon, $cart);
+  $eligibleIds = $eligible['ids'];
+  $eligibleSubtotal = $eligible['subtotal'];
+
   if (!$eligibleIds) {
     jexit(['ok'=>false,'msg'=>'El cupón no aplica a los productos del carrito.'], 400);
-  }
-
-  $eligibleSubtotal = 0.0;
-  foreach ($eligibleIds as $pid) {
-    $it = $cart[$pid];
-    $eligibleSubtotal += ((float)$it['price']) * ((int)$it['qty']);
   }
 
   $minCart = (float)($coupon['min_cart_total'] ?? 0);

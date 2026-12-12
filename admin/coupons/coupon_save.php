@@ -32,6 +32,13 @@ $prods= array_map('intval', $_POST['products'] ?? []);
 
 if (!$code) { die("Código requerido"); }
 if (!in_array($type,['percent','fixed','free_shipping'],true)) { die("Tipo inválido"); }
+if ($start_at === '' || $end_at === '' || strtotime($end_at) <= strtotime($start_at)) { die("La fecha final debe ser posterior a la fecha inicial"); }
+if ($min_cart_total < 0 || ($max_discount !== null && $max_discount < 0)) { die("Los valores monetarios no pueden ser negativos"); }
+if ($type === 'percent' && ($value < 0 || $value > 100)) { die("El porcentaje debe estar entre 0 y 100"); }
+if ($type === 'fixed' && $value < 0) { die("El valor fijo no puede ser negativo"); }
+if ($type === 'free_shipping') $value = 0;
+if ($usage_limit !== null && $usage_limit < 0) { die("El límite global no puede ser negativo"); }
+if ($usage_limit_per_user < 0) { die("El límite por usuario no puede ser negativo"); }
 
 try {
   $pdo->beginTransaction();
