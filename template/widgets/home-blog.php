@@ -25,7 +25,7 @@ $posts = $stmt->fetchAll();
           <div class="blog-post">
             <div class="blog-post-image">
               <div class="image">
-                <a href="<?= URLBASE ?>/blog/<?= htmlspecialchars($p['slug']) ?>">
+                <a href="<?= URLBASE ?>/blog-shop/<?= htmlspecialchars($p['slug']) ?>">
                   <?php if(!empty($p['image'])): ?>
                     <img src="<?= URLBASE ?>/<?= htmlspecialchars($p['image']) ?>"
                          alt="<?= htmlspecialchars($p['title']) ?>" class="img-responsive">
