@@ -2,6 +2,7 @@
 // actions/checkout_process.php
 session_start();
 require_once __DIR__ . '/../inc/config.php';
+require_once __DIR__ . '/../inc/customer_cart.php';
 require_once __DIR__ . '/../inc/cart_functions.php';
 
 header('Content-Type: application/json');
@@ -291,6 +292,9 @@ try {
     require_once __DIR__ . '/../inc/order_notifications.php';
     notifyOrderStatusChange($pdo, $order_id, 'pending');
     unset($_SESSION['cart'], $_SESSION['applied_coupon']);
+    if (!empty($_SESSION['customer_user_id'])) {
+        customerCartPersist($pdo, (int)$_SESSION['customer_user_id']);
+    }
     echo json_encode([
       'status'   => 'ok',
       'msg'      => 'Pedido registrado. Pagarás contra entrega.',

@@ -52,6 +52,13 @@ function customerFindByPhone(PDO $pdo, string $phone, string $dialCode = ''): ?a
     return null;
 }
 
+function customerFindByEmail(PDO $pdo, string $email): ?array
+{
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? AND status = 'active' LIMIT 1");
+    $stmt->execute([trim($email)]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
 function customerRemember(PDO $pdo, int $userId): void
 {
     customerStartSession();
@@ -86,12 +93,15 @@ function customerUser(PDO $pdo): ?array
     return $user;
 }
 
-function customerRequestOtp(PDO $pdo, string $phone, string $dialCode = ''): array
+function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '', string $email = ''): array
 {
     customerStartSession();
     [$dialCode, $phone] = customerPhoneParts($phone, $dialCode);
-    $user = customerFindByPhone($pdo, $phone, $dialCode);
-    if (!$user) return ['ok' => false, 'msg' => 'No encontramos una cuenta con ese número. Regístrate primero para continuar.'];
+    $user = $email !== '' ? customerFindByEmail($pdo, $email) : customerFindByPhone($pdo, $phone, $dialCode);
+    if ($user && $email !== '') {
+        [$dialCode, $phone] = customerPhoneParts((string)$user['phone'], (string)($user['dial_code'] ?? ''));
+    }
+    if (!$user) return ['ok' => false, 'msg' => 'No encontramos una cuenta con ese correo. Verifica los datos o regístrate primero.'];
 
     $last = $pdo->prepare('SELECT created_at FROM customer_otp_codes WHERE phone = ? ORDER BY id DESC LIMIT 1');
     $last->execute([$dialCode . $phone]);
@@ -113,7 +123,7 @@ function customerRequestOtp(PDO $pdo, string $phone, string $dialCode = ''): arr
         return ['ok' => false, 'msg' => $httpCode ? "No se pudo enviar el código (HTTP {$httpCode})." : 'No se pudo conectar con WhatsApp.', 'error' => $error];
     }
     $_SESSION['customer_otp_phone'] = $dialCode . $phone;
-    return ['ok' => true, 'msg' => 'Te enviamos un código de 6 dígitos por WhatsApp al número ' . customerMaskPhone($dialCode . $phone) . '.', 'masked_phone' => customerMaskPhone($dialCode . $phone), 'retry_after' => 180];
+    return ['ok' => true, 'msg' => 'Te enviamos un código de 6 dígitos por WhatsApp al número ' . customerMaskPhone($dialCode . $phone) . '.', 'masked_phone' => customerMaskPhone($dialCode . $phone), 'phone_key' => $dialCode . $phone, 'retry_after' => 180];
 }
 
 function customerVerifyOtp(PDO $pdo, string $phone, string $code): array
