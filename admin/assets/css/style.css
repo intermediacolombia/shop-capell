@@ -175,6 +175,49 @@ table.dataTable, .table { border-collapse: separate; border-spacing: 0 7px; }
 .alert { border: 0; border-radius: 14px; box-shadow: 0 5px 18px rgba(30,40,33,.06); }
 @media (max-width: 900px) { body:not(.admin-dashboard) { padding-left: 0; } .menu { width: 100%; height: auto; max-height: 76px; bottom: auto; border-radius: 0 0 18px 18px; } .menu .logo-container { display:none; } .container { padding: 94px 14px 24px; } }
 
+/* Jerarquía y espaciado compartidos en todas las secciones */
+body:not(.admin-dashboard) .container > h1,
+body:not(.admin-dashboard) .container > h2,
+body:not(.admin-dashboard) .container > .row:first-child h1,
+body:not(.admin-dashboard) .container > .row:first-child h2,
+body:not(.admin-dashboard) .portada h1 {
+  margin: 12px 0 24px;
+  padding: 0 0 14px;
+  color: #202a24;
+  border-bottom: 0;
+  font-size: clamp(1.65rem, 2.5vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 800;
+  position: relative;
+}
+body:not(.admin-dashboard) .container > h1::after,
+body:not(.admin-dashboard) .container > h2::after,
+body:not(.admin-dashboard) .container > .row:first-child h1::after,
+body:not(.admin-dashboard) .container > .row:first-child h2::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ddc686, #c88aaa);
+}
+body:not(.admin-dashboard) .card { overflow: hidden; margin-bottom: 20px; }
+body:not(.admin-dashboard) .card-body { padding: 24px; }
+body:not(.admin-dashboard) .btn:not(.btn-close) { margin-top: 6px; }
+body:not(.admin-dashboard) form .btn:not(.btn-close) { margin-top: 12px; }
+body:not(.admin-dashboard) .btn-group .btn { margin-top: 0; }
+body:not(.admin-dashboard) .table-responsive { padding: 3px 2px 9px; }
+body:not(.admin-dashboard) .dataTables_wrapper { padding-top: 4px; }
+body:not(.admin-dashboard) .dataTables_filter input,
+body:not(.admin-dashboard) .dataTables_length select { margin: 0 0 10px 6px; border: 1px solid #e8ebe5; border-radius: 10px; min-height: 38px; padding: 6px 10px; }
+body:not(.admin-dashboard) .modal-header { padding: 20px 24px; border-bottom: 1px solid #edf0eb; }
+body:not(.admin-dashboard) .modal-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; }
+body:not(.admin-dashboard) .modal-body { padding: 24px; }
+body:not(.admin-dashboard) .pagination .page-link { margin: 0 3px; border: 0; border-radius: 9px; color: #556158; }
+body:not(.admin-dashboard) .pagination .active .page-link, body:not(.admin-dashboard) .pagination .page-link:hover { background: #f7efd7; color: #6f5b2b; }
+
 
 /* La columna de acción no dispara redirección */
 .no-click {
