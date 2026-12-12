@@ -3964,6 +3964,113 @@ font-family: FontAwesome;
 .product-list.product .product-info .name {
   font-size: 18px;
 }
+
+.shop-list {
+  display: grid;
+  gap: 16px;
+}
+
+.shop-list-item {
+  display: grid;
+  grid-template-columns: minmax(128px, 200px) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  padding: 16px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: var(--color-light);
+}
+
+.shop-list-image {
+  position: relative;
+  display: block;
+}
+
+.shop-list-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.shop-list-discount {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shop-list-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop-list-name {
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.shop-list-name a {
+  color: var(--color-text);
+}
+
+.shop-list-description {
+  margin: 0 0 10px;
+  color: var(--color-gray);
+}
+
+.shop-list-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+  color: var(--color-text);
+}
+
+.shop-list-prices strong {
+  font-size: 18px;
+}
+
+.shop-list-prices del,
+.shop-list-stock {
+  color: var(--color-gray);
+}
+
+.shop-list-action.btn {
+  max-width: 100%;
+  padding-inline: 12px;
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.shop-list-action.btn:hover,
+.shop-list-action.btn:focus {
+  background-color: var(--color-secondary);
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 767px) {
+  .shop-list-item {
+    grid-template-columns: minmax(64px, 26%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .shop-list-name {
+    font-size: 16px;
+  }
+}
+
 .product-list.product .product-info .description {
   line-height: 20px;
       font-family: 'Open Sans', sans-serif;

@@ -75,7 +75,7 @@ $offset = ($pagina - 1) * $limit;
 // ---------- Listado ----------
 $sql = "
   SELECT 
-    p.id, p.name, p.slug, p.price, p.discount_price, p.view_before_cart,
+    p.id, p.name, p.slug, p.price, p.discount_price, p.view_before_cart, p.short_desc, p.stock,
     pi.path AS main_image
   FROM products p
   LEFT JOIN product_images pi
@@ -453,7 +453,6 @@ $catBanner = $stmt->fetch();
                       </a>
                     </h3>
                     <div class="rating rateit-small"></div>
-                    <div class="description"><?= htmlspecialchars($p['short_desc'] ?? '') ?></div>
                     <div class="product-price">
                       <span class="price">$<?= number_format($finalPrice, 0) ?></span>
                       <?php if($oldPrice): ?>
@@ -491,84 +490,60 @@ $catBanner = $stmt->fetch();
     </div>
     <!-- /.tab-pane -->
     
-    <!-- List view -->
     <div class="tab-pane" id="list-container">
-      <div class="category-product">
-        <?php foreach($products as $p): ?>
+      <div class="shop-list">
+        <?php foreach ($products as $product): ?>
           <?php
-            $slug = urlencode($p['slug']);
-            $oldPrice    = (float)$p['price'];
-            $finalPrice  = (float)($p['discount_price'] ?: $p['price']);
-            $descuento   = ($oldPrice > 0 && $finalPrice < $oldPrice)
-                            ? round((($oldPrice - $finalPrice) / $oldPrice) * 100)
-                            : 0;
+            $slug = rawurlencode($product['slug']);
+            $productUrl = URLBASE . '/product/' . $slug;
+            $imagePath = ltrim((string)($product['main_image'] ?? ''), '/');
+            $imageUrl = URLBASE . '/' . ($imagePath ?: 'template/assets/images/blank.gif');
+            $name = htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8');
+            $description = trim((string)($product['short_desc'] ?? ''));
+            $price = (float)$product['price'];
+            $salePrice = (float)$product['discount_price'];
+            $hasDiscount = $salePrice > 0 && $salePrice < $price;
+            $outOfStock = (int)$product['stock'] <= 0;
+            $requiresDetails = $outOfStock || (int)$product['view_before_cart'] === 1;
           ?>
-          <div class="category-product-inner">
-            <div class="products">
-              <div class="product-list product">
-                <div class="row product-list-row">
-                  
-                  <!-- Imagen -->
-                  <div class="col col-sm-4 col-lg-4">
-                    <div class="product-image">
-                      <div class="image">
-                        <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>">
-                          <img src="<?= URLBASE . '/' . htmlspecialchars($p['main_image']) ?>" 
-                               alt="<?= htmlspecialchars($p['name']) ?>">
-                        </a>
-                      </div>
-                      <?php if($descuento > 0): ?>
-                        <div class="tag sale"><span>-<?= $descuento ?>%</span></div>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-
-                  <!-- Info -->
-                  <div class="col col-sm-8 col-lg-8">
-                    <div class="product-info">
-                      <h3 class="name">
-                        <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>">
-                          <?= htmlspecialchars($p['name']) ?>
-                        </a>
-                      </h3>
-                      <div class="rating rateit-small"></div>
-                      <div class="product-price"> 
-                        <span class="price">$<?= number_format($finalPrice, 0) ?></span>
-                        <?php if($descuento > 0): ?>
-                          <span class="price-before-discount">$<?= number_format($oldPrice, 0) ?></span>
-                        <?php endif; ?>
-                      </div>
-                      <div class="description m-t-10">
-                        <?= htmlspecialchars($p['short_desc'] ?? '') ?>
-                      </div>
-
-                      <!-- Botón principal -->
-                      <div class="cart clearfix animate-effect mt-3">
-                        <div class="action">
-                          <?php if ((int)$p['view_before_cart'] === 1): ?>
-                            <a href="<?= URLBASE ?>/product/<?= htmlspecialchars($p['slug']) ?>" class="btn btn-primary">
-                              <i class="fa-solid fa-eye"></i> Ver producto
-                            </a>
-                          <?php else: ?>
-                            <button class="btn btn-primary add-to-cart-btn-single"
-                                    data-slug="<?= htmlspecialchars($p['slug']) ?>"
-                                    data-qty="1">
-                              <i class="fas fa-shopping-cart"></i> Agregar al carrito
-                            </button>
-                          <?php endif; ?>
-                        </div>
-                      </div>
-
-                    </div>
-                  </div>
-                </div><!-- /.row -->
-              </div><!-- /.product-list -->
-            </div><!-- /.products -->
-          </div><!-- /.category-product-inner -->
+          <article class="shop-list-item">
+            <a class="shop-list-image" href="<?= htmlspecialchars($productUrl, ENT_QUOTES, 'UTF-8') ?>">
+              <img src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= $name ?>" loading="lazy" width="200" height="200">
+              <?php if ($hasDiscount): ?>
+                <span class="shop-list-discount">-<?= round(100 * ($price - $salePrice) / $price) ?>%</span>
+              <?php endif; ?>
+            </a>
+            <div class="shop-list-details">
+              <h3 class="shop-list-name">
+                <a href="<?= htmlspecialchars($productUrl, ENT_QUOTES, 'UTF-8') ?>"><?= $name ?></a>
+              </h3>
+              <?php if ($description !== ''): ?>
+                <p class="shop-list-description"><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
+              <?php endif; ?>
+              <div class="shop-list-prices">
+                <strong>$<?= number_format($hasDiscount ? $salePrice : $price, 0) ?></strong>
+                <?php if ($hasDiscount): ?>
+                  <del>$<?= number_format($price, 0) ?></del>
+                <?php endif; ?>
+                <?php if ($outOfStock): ?>
+                  <span class="shop-list-stock">Agotado</span>
+                <?php endif; ?>
+              </div>
+              <?php if ($requiresDetails): ?>
+                <a href="<?= htmlspecialchars($productUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary shop-list-action">
+                  <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver producto
+                </a>
+              <?php else: ?>
+                <button type="button" class="btn btn-primary shop-list-action add-to-cart-btn-single"
+                        data-slug="<?= $slug ?>" data-qty="1">
+                  <i class="fas fa-shopping-cart" aria-hidden="true"></i> Agregar al carrito
+                </button>
+              <?php endif; ?>
+            </div>
+          </article>
         <?php endforeach; ?>
-      </div><!-- /.category-product -->
+      </div>
     </div>
-    <!-- /.tab-pane #list-container -->
 
   </div><!-- /.tab-content -->
 
