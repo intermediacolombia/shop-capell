@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/../../inc/config.php';
-$pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4",$dbuser,$dbpass,
-    [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+require_once __DIR__ . '/../login/session.php';
 
 $user_id    = (int)($_POST['user_id'] ?? 0);
 $address_id = (int)($_POST['address_id'] ?? 0);
@@ -90,10 +88,39 @@ try {
 
   $pdo->commit();
 
-  header("Location: order_detail.php?id=".$order_id);
-  exit;
 } catch(Exception $e){
   $pdo->rollBack();
   die("Error al guardar pedido: ".$e->getMessage());
 }
+
+if (in_array($status, ['pending', 'processing'], true)) {
+    try {
+        require_once __DIR__ . '/../../inc/whatsapp_api.php';
+        require_once __DIR__ . '/../../ws_api/save_failed_ws.php';
+
+        $notification = $pdo->prepare("SELECT u.first_name, u.dial_code, u.phone, s.enabled
+            FROM users u
+            LEFT JOIN system_settings s ON s.setting_name = 'ws_new_order_message'
+            WHERE u.id = ?");
+        $notification->execute([$user_id]);
+        $customer = $notification->fetch(PDO::FETCH_ASSOC);
+
+        if ($customer && (int)$customer['enabled'] === 1 && trim((string)$customer['phone']) !== '') {
+            $phone = $customer['dial_code'] . $customer['phone'];
+            $amount = number_format($total, 0, ',', '.');
+            $message = "Hola {$customer['first_name']}, registramos tu pedido #{$order_id} en " . NOMBRE_TIENDA
+                . ". El total del pedido es de \${$amount}.";
+
+            [$success] = sendWhatsAppMessage($phone, $message);
+            if (!$success) {
+                saveFailedWSMessage($phone, $message);
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('Error al notificar por WhatsApp el pedido manual #' . $order_id . ': ' . $e->getMessage());
+    }
+}
+
+header('Location: order_detail.php?id=' . $order_id);
+exit;
 

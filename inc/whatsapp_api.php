@@ -13,6 +13,11 @@ function whatsappApiEndpoint(string $url): ?string
     }
 
     $url = rtrim($url, '/');
+
+    if (str_ends_with(rtrim($parts['path'] ?? '', '/'), '/api')) {
+        return $url . '/send';
+    }
+
     return str_ends_with($url, '/api/send') ? $url : $url . '/api/send';
 }
 

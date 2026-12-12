@@ -7,7 +7,6 @@ include('../login/restriction.php');
 
 <?php
 // admin/ws_outbox/index.php
-include('../../inc/config.php');
 require_once __DIR__ . '/../../inc/whatsapp_api.php';
 
 try {
@@ -78,9 +77,13 @@ if (isset($_POST['action']) && $_POST['action'] === 'resend') {
             'httpCode' => $httpCode
         ]);
     } else {
+        $message = $error ?: 'La API de WhatsApp no aceptó el mensaje.';
+        if ($httpCode === 404) {
+            $message = 'Ruta de envío no encontrada. Verifica esta URL en Configuración: ' . whatsappApiEndpoint(WS_API_URL);
+        }
         echo json_encode([
             'status'   => 'error',
-            'message'  => $error ? $error : "HTTP $httpCode",
+            'message'  => $message,
             'response' => $response,
             'httpCode' => $httpCode
         ]);
@@ -451,7 +454,7 @@ $(function(){
           table.ajax.reload(null,false);
         } else {
           const msg = (res.message ? res.message + '. ' : '') + (res.httpCode ? 'HTTP ' + res.httpCode : '');
-          Swal.fire('No enviado', msg, 'warning');
+          Swal.fire({title: 'No enviado', text: msg, icon: 'warning'});
         }
       },
       error: function(){

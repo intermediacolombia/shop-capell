@@ -14,7 +14,7 @@ $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpa
 $stmt = $pdo->prepare("
   SELECT o.*, 
          CONCAT(u.first_name,' ',u.last_name) AS customer_name,
-         u.email, u.phone, u.cc_number,
+         u.first_name, u.last_name, u.email, u.dial_code, u.phone, u.cc_number,
          a.city, a.department, a.address_line, a.postal_code, a.directions,
          t.name AS transporter_name, t.tracking_url
   FROM orders o
@@ -39,9 +39,30 @@ $stmt->execute([$id]);
 $items = $stmt->fetchAll();
 
 // Pagos
-$stmt = $pdo->prepare("SELECT * FROM order_payments WHERE order_id=?");
+$stmt = $pdo->prepare("SELECT * FROM order_payments WHERE order_id=? ORDER BY created_at DESC, id DESC");
 $stmt->execute([$id]);
 $payments = $stmt->fetchAll();
+
+$messageTokenKey = 'order_message_token_' . $id;
+$messageResultKey = 'order_message_result_' . $id;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $submittedToken = $_POST['message_token'] ?? null;
+    $expectedToken = $_SESSION[$messageTokenKey] ?? null;
+    if (!is_string($submittedToken) || !is_string($expectedToken) || !hash_equals($expectedToken, $submittedToken)) {
+        http_response_code(403);
+        exit('La solicitud de envío expiró. Vuelve a abrir el pedido.');
+    }
+
+    unset($_SESSION[$messageTokenKey]);
+    require __DIR__ . '/order_send_messages.php';
+    $_SESSION[$messageResultKey] = $messageResults;
+    header('Location: order_detail.php?id=' . $id, true, 303);
+    exit;
+}
+
+$messageToken = $_SESSION[$messageTokenKey] ??= bin2hex(random_bytes(32));
+$messageResults = $_SESSION[$messageResultKey] ?? [];
+unset($_SESSION[$messageResultKey]);
 
 // Transportadoras activas
 $transporters = $pdo->query("SELECT id, name FROM transporters WHERE status='active' ORDER BY name")->fetchAll();
@@ -106,6 +127,21 @@ $transporters = $pdo->query("SELECT id, name FROM transporters WHERE status='act
           <?php endif; ?>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="card card-order">
+    <div class="card-body">
+      <p>Envía un correo y un WhatsApp a los datos de contacto de este pedido.</p>
+      <?php foreach ($messageResults as $result): ?>
+        <div class="alert alert-<?= $result['success'] ? 'success' : 'warning' ?>" role="status">
+          <?= htmlspecialchars($result['text'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endforeach; ?>
+      <form method="post" action="order_detail.php?id=<?= $id ?>" onsubmit="return confirm('¿Enviar mensajes al cliente de este pedido?');">
+        <input type="hidden" name="message_token" value="<?= $messageToken ?>">
+        <button type="submit" class="btn btn-primary">Enviar mensajes</button>
+      </form>
     </div>
   </div>
 
