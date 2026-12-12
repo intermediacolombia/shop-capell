@@ -438,7 +438,7 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `price`, `qty`, `subt
 --
 
 CREATE TABLE `order_payments` (
-  `id` bigint UNSIGNED NOT NULL,
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_id` int UNSIGNED NOT NULL,
   `provider` enum('mercadopago','cod','manual') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'mercadopago',
   `preference_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,

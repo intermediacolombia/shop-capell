@@ -8,6 +8,7 @@ include('../login/restriction.php');
 <?php
 // admin/ws_outbox/index.php
 include('../../inc/config.php');
+require_once __DIR__ . '/../../inc/whatsapp_api.php';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass);
@@ -61,44 +62,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'resend') {
         echo json_encode(['status' => 'error', 'message' => 'Mensaje no encontrado']); exit;
     }
 
-    // Preparar payload
-    $payload = [
-        'phonenumber' => $row['phonenumber'],
-        'text'        => $row['text'],
-    ];
-    if (!empty($row['url'])) $payload['url'] = $row['url'];
-
-    $urlEndpoint = 'https://api.360messenger.com/v2/sendMessage';
-    $apiKey      = WS_API;
-
-    // cURL
-    $ch = curl_init($urlEndpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE),
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $apiKey,
-            'Content-Type: application/json',
-            'Accept: application/json'
-        ],
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT        => 30,
-        CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
-        CURLOPT_SSL_VERIFYPEER => true,
-        // CURLOPT_CAINFO      => '/etc/ssl/certs/ca-certificates.crt',
-    ]);
-
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: 0;
-    $error    = curl_error($ch) ?: null;
-    curl_close($ch);
-
-    $successFlag = false;
-    if (!$error && $httpCode >= 200 && $httpCode < 300) {
-        $decoded = json_decode($response, true);
-        $successFlag = !empty($decoded['success']);
-    }
+    [$successFlag, $httpCode, $response, $error] = sendWhatsAppMessage(
+        $row['phonenumber'],
+        $row['text'],
+        $row['url']
+    );
 
     if ($successFlag) {
         $del = $pdo->prepare("DELETE FROM ws_outbox WHERE id = :id");
@@ -149,9 +117,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_resend') {
     }
     $ids = array_map('intval', $ids);
 
-    $urlEndpoint = 'https://api.360messenger.com/v2/sendMessage';
-    $apiKey      = $api_ws;
-
     $ok = 0; $fail = 0;
     $results = [];
 
@@ -167,38 +132,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_resend') {
             continue;
         }
 
-        $payload = [
-            'phonenumber' => $row['phonenumber'],
-            'text'        => $row['text']
-        ];
-        if (!empty($row['url'])) $payload['url'] = $row['url'];
-
-        $ch = curl_init($urlEndpoint);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER     => [
-                'Authorization: Bearer ' . $apiKey,
-                'Content-Type: application/json',
-                'Accept: application/json'
-            ],
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT        => 30,
-            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: 0;
-        $error    = curl_error($ch) ?: null;
-        curl_close($ch);
-
-        $successFlag = false;
-        if (!$error && $httpCode >= 200 && $httpCode < 300) {
-            $decoded = json_decode($response, true);
-            $successFlag = !empty($decoded['success']);
-        }
+        [$successFlag, $httpCode, $response, $error] = sendWhatsAppMessage(
+            $row['phonenumber'],
+            $row['text'],
+            $row['url']
+        );
 
         if ($successFlag) {
             $delStmt->execute([':id' => $id]);

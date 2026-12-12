@@ -210,7 +210,6 @@ if (
 	<a href="<?php echo URLBASE;?>/admin/config/" onclick="closeSubmenus()"><i class="fa fa-cog"></i> Configuraciones</a>
 	<?php endif; ?>   
     <a href="<?php echo URLBASE;?>/admin/support/" onclick="closeSubmenus()"><i class="fas fa-headset"></i> Soporte </a>
-    <a href="https://app.360messenger.com/index.php?rp=/login" target="_blank" onclick="closeSubmenus()"><i class="fa fa-whatsapp"></i> API </a>
 	<!-- Si la caja está cerrada -->
 
   <!-- Si la caja está abierta, abre el modal usando data-bs-toggle en lugar de JavaScript manual -->

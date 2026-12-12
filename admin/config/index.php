@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/../../inc/config.php';
 require_once __DIR__ . '/../login/session.php';
+$permisopage = 'Configurar Sistema';
+require_once __DIR__ . '/../login/restriction.php';
 require_once __DIR__ . '/../inc/flash_helpers.php';
+require_once __DIR__ . '/../../inc/whatsapp_api.php';
 
 /* ========= Forzar UTF-8 en la salida ========= */
 if (!headers_sent()) {
@@ -17,6 +20,20 @@ $pdo->exec("SET SESSION collation_connection = utf8mb4_general_ci");
 
 // === Guardar cambios ===
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $whatsappUrl = $_POST['intermedia_whatsapp_url'] ?? '';
+    $whatsappKey = $_POST['intermedia_whatsapp_key'] ?? '';
+    if (!is_string($whatsappUrl)
+        || (trim($whatsappUrl) !== '' && whatsappApiEndpoint(trim($whatsappUrl)) === null)) {
+        setFlash('error', 'Ingresa una URL HTTP o HTTPS válida para la API de WhatsApp.');
+        header('Location: index.php');
+        exit;
+    }
+    if (!is_string($whatsappKey) || preg_match('/\s/', trim($whatsappKey))) {
+        setFlash('error', 'Ingresa la clave de la API de WhatsApp sin espacios.');
+        header('Location: index.php');
+        exit;
+    }
+
     $textKeys = [
         'site_name',
         'site_email',
@@ -51,7 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		
         'mercadopago_access_token',
         'mercadopago_public_key',
-        'api_whatsapp',
+        'intermedia_whatsapp_url',
+        'intermedia_whatsapp_key',
 
         // Email (paid se mantiene tal cual)
         'mail_new_order_message',     // PAID (como estaba)
@@ -186,7 +204,8 @@ $defaults = [
 	
     'mercadopago_access_token'=> '',
     'mercadopago_public_key'  => '',
-    'api_whatsapp'            => '',
+    'intermedia_whatsapp_url' => '',
+    'intermedia_whatsapp_key' => '',
 
     // Email mensajes (paid como estaba + nuevos)
     'mail_new_order_message'  => '',
@@ -597,12 +616,19 @@ Generales</a></li>
     </div>
 		  
         <div class="card mb-3">
-          <div class="card-header bg-light"><strong>API WhatsApp</strong></div>
+          <div class="card-header bg-light"><strong>WhatsApp de Intermedia Host</strong></div>
           <div class="card-body">
             <div class="mb-3">
-              <label class="form-label">Token / URL API</label>
-              <input type="text" name="api_whatsapp" class="form-control"
-                     value="<?= htmlspecialchars($configs['api_whatsapp'], ENT_QUOTES, 'UTF-8') ?>">
+              <label class="form-label" for="intermedia_whatsapp_url">URL de la API</label>
+              <input type="url" id="intermedia_whatsapp_url" name="intermedia_whatsapp_url" class="form-control"
+                     value="<?= htmlspecialchars($configs['intermedia_whatsapp_url'], ENT_QUOTES, 'UTF-8') ?>">
+              <div class="form-text">Ingresa la URL base de Intermedia Host o la URL completa del endpoint <code>/api/send</code>.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="intermedia_whatsapp_key">Clave API de Intermedia Host</label>
+              <input type="password" id="intermedia_whatsapp_key" name="intermedia_whatsapp_key"
+                     class="form-control" autocomplete="new-password"
+                     value="<?= htmlspecialchars($configs['intermedia_whatsapp_key'], ENT_QUOTES, 'UTF-8') ?>">
             </div>
           </div>
         </div>

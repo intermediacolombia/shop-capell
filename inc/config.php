@@ -61,7 +61,8 @@ define('SITE_LOGO', $sys['site_logo'] ?? '');
 define('FREE_SHIPPING', $sys['free_shipping'] ?? '');
 
 
-define('WS_API', $sys['api_whatsapp'] ?? '');
+define('WS_API_URL', $sys['intermedia_whatsapp_url'] ?? '');
+define('WS_API', $sys['intermedia_whatsapp_key'] ?? '');
 
 /*=======mail config=====*/
 define('MAIL_SENDER', $sys['mail_sender'] ?? '');
