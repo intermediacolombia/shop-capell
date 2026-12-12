@@ -117,7 +117,7 @@ function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '',
     $remaining = (int)($last->fetchColumn() ?: 0);
     if ($remaining > 0) {
         $_SESSION['customer_otp_phone'] = $dialCode . $phone;
-        return ['ok' => true, 'existing' => true, 'msg' => 'Ya enviamos un código a tu WhatsApp. Introduce ese código para continuar.', 'masked_phone' => customerMaskPhone($phone, $dialCode), 'phone_key' => $dialCode . $phone, 'retry_after' => $remaining];
+        return ['ok' => true, 'existing' => true, 'msg' => 'Te enviamos un código de 6 dígitos por WhatsApp al número ' . customerMaskPhone($phone, $dialCode) . '.', 'masked_phone' => customerMaskPhone($phone, $dialCode), 'phone_key' => $dialCode . $phone, 'retry_after' => $remaining];
     }
 
     $code = (string)random_int(100000, 999999);
