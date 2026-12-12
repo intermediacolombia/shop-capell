@@ -14,30 +14,30 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
         <div id="customerAuthNotice" class="customer-auth-notice" hidden></div>
         <div class="customer-auth-slides">
         <section id="customerPhoneStep" class="customer-auth-step">
-            <span class="customer-auth-kicker" style="font-size:20px!important">Mi cuenta</span>
-            <h1 style="font-size:42px!important;line-height:1.15!important">Accede a tus pedidos</h1>
-            <p style="font-size:20px!important;line-height:1.6!important">Escribe el correo de tu cuenta. Te enviaremos un código de 6 dígitos por WhatsApp, sin contraseña.</p>
+            <span class="customer-auth-kicker" style="font-size:18px!important">Mi cuenta</span>
+            <h1 style="font-size:32px!important;line-height:1.2!important">Accede a tus pedidos</h1>
+            <p style="font-size:18px!important;line-height:1.55!important">Escribe el correo de tu cuenta. Te enviaremos un código de 6 dígitos por WhatsApp, sin contraseña.</p>
             <form id="customerPhoneForm" class="customer-auth-form">
-                <label for="customerEmail" style="font-size:20px!important">Correo electrónico</label>
-                <input id="customerEmail" name="email" type="email" placeholder="tu@correo.com" autocomplete="email" required style="font-size:20px!important;height:62px!important">
-                <button class="btn btn-customer-auth" type="submit" style="font-size:24px!important;min-height:68px!important">Siguiente <i class="fa-solid fa-arrow-right"></i></button>
+                <label for="customerEmail" style="font-size:18px!important">Correo electrónico</label>
+                <input id="customerEmail" name="email" type="email" placeholder="tu@correo.com" autocomplete="email" required style="font-size:18px!important;height:56px!important">
+                <button class="btn btn-customer-auth" type="submit" style="font-size:20px!important;min-height:60px!important">Siguiente <i class="fa-solid fa-arrow-right"></i></button>
             </form>
         </section>
         <section id="customerCodeStep" class="customer-auth-step" hidden>
-            <span class="customer-auth-kicker">Verificación segura</span>
-            <h1>Confirma tu número</h1>
-            <p id="customerSentMessage">Te enviamos un código a tu WhatsApp.</p>
+            <span class="customer-auth-kicker" style="font-size:18px!important">Verificación segura</span>
+            <h1 style="font-size:32px!important;line-height:1.2!important">Confirma tu número</h1>
+            <p id="customerSentMessage" style="font-size:18px!important;line-height:1.55!important">Te enviamos un código a tu WhatsApp.</p>
             <form id="customerCodeForm" class="customer-auth-form">
-                <label for="customerCode">Código de 6 dígitos</label>
+                <label for="customerCode" style="font-size:18px!important">Código de 6 dígitos</label>
                 <div class="customer-otp-boxes" aria-label="Código de 6 dígitos">
                     <?php for ($i = 0; $i < 6; $i++): ?><input class="customer-otp-box" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito <?= $i + 1 ?>" required><?php endfor; ?>
                 <?php /* El valor se arma en JavaScript antes de enviar. */ ?><input id="customerCode" name="code" type="hidden">
                 </div>
-                <button class="btn btn-customer-auth" type="submit">Entrar a mi cuenta <i class="fa-solid fa-arrow-right"></i></button>
+                <button class="btn btn-customer-auth" type="submit" style="font-size:20px!important;min-height:60px!important">Entrar a mi cuenta <i class="fa-solid fa-arrow-right"></i></button>
             </form>
-            <button type="button" id="customerChangePhone" class="customer-auth-link">Usar otro número</button>
-            <button type="button" id="customerResend" class="customer-auth-link" disabled>Solicitar un nuevo código</button>
-            <small id="customerResendHint" class="customer-resend-hint"></small>
+      <button type="button" id="customerChangePhone" class="customer-auth-link" style="font-size:18px!important">Usar otro número</button>
+            <button type="button" id="customerResend" class="customer-auth-link" style="font-size:18px!important" disabled>Solicitar un nuevo código</button>
+            <small id="customerResendHint" class="customer-resend-hint" style="font-size:17px!important"></small>
         </section>
         </div>
     </div>
