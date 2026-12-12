@@ -35,6 +35,12 @@ function loadOrderNotificationData(PDO $pdo, int $id, string $status): ?array
 function orderNotificationFields(array $order, array $items, array $payment): array
 {
     $productLines = [];
+    $paymentMethod = trim((string)($payment['method'] ?? ''));
+    if ($paymentMethod === '') {
+        $paymentMethod = (($payment['provider'] ?? '') === 'cash_on_delivery')
+            ? 'Contra entrega'
+            : ((($payment['provider'] ?? '') === 'mercadopago') ? 'Mercado Pago (pendiente)' : 'Pendiente de confirmar');
+    }
     foreach ($items as $item) {
         $productLines[] = $item['qty'] . 'x ' . $item['name'] . ' - $' . number_format((float)$item['subtotal'], 0, ',', '.');
     }
@@ -59,7 +65,7 @@ function orderNotificationFields(array $order, array $items, array $payment): ar
         '{direccion}' => $order['address_line'],
         '{codigo_postal}' => $order['postal_code'],
         '{pago_provider}' => $payment['provider'] ?? '',
-        '{pago_metodo}' => $payment['method'] ?? '',
+        '{pago_metodo}' => $paymentMethod,
         '{pago_email}' => $payment['payer_email'] ?? '',
         '{pago_cuotas}' => $payment['installments'] ?? '',
         '{pago_monto}' => $payment['amount'] ?? '',

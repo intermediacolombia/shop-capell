@@ -281,6 +281,12 @@ try {
 
   // === G) Si pago es COD, cerramos ya
   if ($payment === 'cod') {
+    // Registrar el método para que las notificaciones distingan COD de un
+    // pago online que todavía está pendiente.
+    $insCodPayment = $pdo->prepare("INSERT INTO order_payments
+      (order_id, provider, amount, currency, status, method, payer_email)
+      VALUES (?, 'cash_on_delivery', ?, 'COP', 'pending', 'contra_entrega', ?)");
+    $insCodPayment->execute([$order_id, $grandTotal, $email]);
     $pdo->commit();
     require_once __DIR__ . '/../inc/order_notifications.php';
     notifyOrderStatusChange($pdo, $order_id, 'pending');
