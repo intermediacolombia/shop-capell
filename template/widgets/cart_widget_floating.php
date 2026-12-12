@@ -19,9 +19,9 @@ if ($cartCount === 0) {
 }
 ?>
 <div class="cb5-cart-fab">
-  <button class="cb5-cart-btn btn btn-primary" type="button" id="cb5CartToggle" aria-expanded="false" aria-controls="cb5CartPanel">
+  <button class="cb5-cart-btn btn btn-primary" type="button" id="cb5CartToggle" aria-label="Tu carrito (<?= $cartCount ?>)" aria-expanded="false" aria-controls="cb5CartPanel">
     <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-    <span>Tu carrito</span>
+    <span class="cb5-cart-label">Tu carrito</span>
     <span class="cb5-cart-badge"><?= $cartCount ?></span>
   </button>
 

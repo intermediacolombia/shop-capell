@@ -7611,6 +7611,17 @@ input#saInput {
   box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
 }
 
+.cb5-cart-btn:not(:hover):not(:focus):not(:active) {
+  background-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+@media (max-width: 767px) {
+  .cb5-cart-label {
+    display: none;
+  }
+}
+
 .cb5-cart-badge {
   min-width: 22px;
   padding: 2px 5px;
