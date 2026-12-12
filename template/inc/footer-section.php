@@ -289,7 +289,7 @@
 		
 		
 		
-      <div class="col-xs-12 col-sm-4 no-padding copyright">Hosting & DiseÃ±o <a target="_blank" href="https://www.intermediacol.com">Intermedia Colombia</a> </div>
+      <div class="col-xs-12 col-sm-4 no-padding copyright">Hosting &amp; Diseño <a target="_blank" href="https://www.intermediacol.com">Intermedia Colombia</a> </div>
       <div class="col-xs-12 col-sm-4 no-padding">
         <div class="clearfix payment-methods">
           <ul>
@@ -307,8 +307,8 @@
 </footer>
 <!-- ============================================================= FOOTER : END============================================================= --> 
 
-<!-- For demo purposes â€“ can be removed on production --> 
+<!-- For demo purposes – can be removed on production -->
 
-<!-- For demo purposes â€“ can be removed on production : End --> 
+<!-- For demo purposes – can be removed on production : End -->
 
-<!-- JavaScripts placed at the end of the document so the pages load faster --> 
+<!-- JavaScripts placed at the end of the document so the pages load faster -->
