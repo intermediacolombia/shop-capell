@@ -114,7 +114,7 @@
     letter-spacing: .02em;
     border-bottom: 1px solid rgba(255,255,255,.12);
 }
-.menu .logo-container img { max-width: 142px; margin: 0 auto 12px; display: block; filter: drop-shadow(0 5px 12px rgba(0,0,0,.22)); }
+.menu .logo-container img { max-width: 142px; margin: 0 auto 5px; display: block; filter: drop-shadow(0 5px 12px rgba(0,0,0,.22)); }
 .menu .logo-container p { margin: 5px 0 0; color: #a5998a; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
 .menu a {
     margin: 4px 0;

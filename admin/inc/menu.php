@@ -1,7 +1,6 @@
 <div class="menu">
         <div class="logo-container">
             <img src="<?php echo URLBASE; ?><?php echo SITE_LOGO; ?>?<?php echo time()?>" alt="Logo">
-			 <br><br>
    <?php echo htmlspecialchars($nombre . " " . $apellido); ?>
     <p><strong><?php echo htmlspecialchars($rolUser); ?></strong></p>			
     <!-- Resto del contenido de tu dashboard -->  
@@ -219,5 +218,29 @@ if (
 
 	<!-- Modal si la caja está abierta -->
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.menu a[href]').forEach(function (link) {
+        if (link.classList.contains('has-submenu') || link.getAttribute('href') === '#') return;
+        try {
+            const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+            if ((linkPath === '/admin' && currentPath === '/admin') || (linkPath !== '/admin' && currentPath.startsWith(linkPath))) {
+                link.classList.add('active');
+                const parentToggle = link.closest('.submenu')?.previousElementSibling;
+                if (parentToggle) {
+                    parentToggle.classList.add('active');
+                    const submenu = parentToggle.nextElementSibling;
+                    if (submenu) {
+                        submenu.style.maxHeight = submenu.scrollHeight + 'px';
+                        submenu.style.padding = '5px 0';
+                    }
+                }
+            }
+        } catch (error) { /* Ignorar enlaces no válidos del menú */ }
+    });
+});
+</script>
    
 
