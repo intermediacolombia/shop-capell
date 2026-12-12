@@ -57,7 +57,8 @@ if (!$client) {
 
 <div class="container my-4">
   <div class="card card-custom">
-    <div class="card-header">
+    <div class="card-header address-card-header">
+      <h1 class="page-title"><i class="fas fa-map-marker-alt me-2"></i> Nueva Dirección para <?= htmlspecialchars($client['first_name'].' '.$client['last_name']) ?></h1>
       <i class="fas fa-map-marker-alt me-2"></i> Nueva Dirección para <?= htmlspecialchars($client['first_name'].' '.$client['last_name']) ?>
     </div>
     <div class="card-body">

@@ -19,6 +19,9 @@ body:not(.login-page) .portada h1::after { content:""; display:block; width:48px
 /* Subtítulos de tarjetas y formularios: siempre llevan el mismo detalle lateral. */
 body:not(.login-page) h5:not(.modal-title), body:not(.login-page) h6:not(.modal-title) { padding-left:12px !important; border-left:3px solid var(--admin-gold) !important; color:var(--admin-ink) !important; line-height:1.3; }
 body:not(.login-page) .card-header h1, body:not(.login-page) .card-header h2, body:not(.login-page) .card-header h3, body:not(.login-page) .card-header h4, body:not(.login-page) .card-header h5, body:not(.login-page) .card-header h6 { color:#fff !important; margin:0 !important; padding:0 !important; }
+body:not(.login-page) .card-header .page-title { display:flex; align-items:center; gap:4px; font-size:1.15rem !important; letter-spacing:-.02em; }
+body:not(.login-page) .address-card-header { font-size:0; }
+body:not(.login-page) .address-card-header .page-title { font-size:1.15rem !important; }
 body:not(.login-page) .btn:not(.btn-close), body:not(.login-page) button:not(.btn-close):not(.dataTable-sorter) { border-radius:11px !important; border:0 !important; padding:.66rem 1.05rem !important; font-weight:700 !important; box-shadow:0 4px 12px rgba(32,42,36,.08) !important; }
 body:not(.login-page) .btn-primary, body:not(.login-page) .btn-success, body:not(.login-page) .btn-info, body:not(.login-page) .btn-dark { background:#29362f !important; color:#fff !important; }
 body:not(.login-page) .btn-warning, body:not(.login-page) .btn-brand { background:var(--admin-gold) !important; color:#293029 !important; }
