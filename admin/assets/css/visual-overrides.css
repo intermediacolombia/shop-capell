@@ -40,6 +40,10 @@ body:not(.login-page) .btn-primary, body:not(.login-page) .btn-success, body:not
 body:not(.login-page) .btn-warning, body:not(.login-page) .btn-brand { background:var(--admin-gold) !important; color:#293029 !important; }
 body:not(.login-page) .btn-danger { background:#c97882 !important; color:#fff !important; }
 body:not(.login-page) .btn-secondary, body:not(.login-page) .btn-light { background:#edf1ed !important; color:#3b473f !important; }
+body:not(.login-page) button.btn-trash,
+body:not(.login-page) .btn-trash { display:inline-flex !important; align-items:center !important; justify-content:center !important; width:36px !important; height:36px !important; min-width:36px !important; padding:0 !important; border:1px solid #e8cfd1 !important; border-radius:10px !important; background:#fff7f7 !important; line-height:1 !important; }
+body:not(.login-page) .btn-trash:hover { background:#fbe5e6 !important; border-color:#c97882 !important; }
+body:not(.login-page) .btn-trash .icon-trash { display:block !important; width:18px !important; height:18px !important; min-width:18px !important; opacity:1 !important; }
 body:not(.login-page) table thead th, body:not(.login-page) #formularios thead th, body:not(.login-page) .table thead th { background:#29362f !important; color:#fff !important; border-color:#29362f !important; }
 body:not(.login-page) #formularios tbody tr:hover, body:not(.login-page) #formularios tbody tr:hover td, body:not(.login-page) table tbody tr:hover, body:not(.login-page) table tbody tr:hover td { background:#fffaf0 !important; color:var(--admin-ink) !important; }
 body:not(.login-page) .nav-tabs { border-bottom:1px solid var(--admin-line) !important; }
