@@ -1,7 +1,7 @@
 <?php require_once('../../inc/config.php'); // Este archivo debería definir $host, $dbname, $dbuser, $dbpass, etc.
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $dbuser, $dbpass);
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch(PDOException $e) {
     // En caso de error, detén la ejecución o maneja el error según corresponda

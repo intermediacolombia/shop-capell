@@ -1,5 +1,6 @@
 # Evita conflictos con MultiViews (muy común en cPanel)
 Options -MultiViews
+AddDefaultCharset UTF-8
 
 RewriteEngine On
 # Si el .htaccess está en la RAÍZ DEL PROYECTO, puedes omitir RewriteBase o usar:

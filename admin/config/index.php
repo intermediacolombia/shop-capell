@@ -615,7 +615,7 @@ Generales</a></li>
         <div class="card mb-3">
           <div class="card-header bg-light"><strong>WhatsApp de pedidos por estado</strong></div>
           <div class="card-body">
-            <p class="text-muted">Escribe el mensaje de cada estado y selecciona cu?les se env?an autom?ticamente.</p>
+            <p class="text-muted">Escribe el mensaje de cada estado y selecciona cuáles se envían automáticamente.</p>
             <?php foreach ($orderMessageFields as $orderMessageStatus => $fields): ?>
               <?php $bodyKey = $fields['whatsapp']['body']; ?>
               <div class="mb-3">
@@ -624,7 +624,7 @@ Generales</a></li>
                 <div class="form-check form-switch mt-2">
                   <input class="form-check-input" type="checkbox" id="<?= $bodyKey ?>_enabled" name="<?= $bodyKey ?>_enabled" value="1"
                          <?= (int)($configs_enabled[$bodyKey] ?? 0) === 1 ? 'checked' : '' ?>>
-                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar autom?ticamente</label>
+                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar automáticamente</label>
                 </div>
               </div>
             <?php endforeach; ?>
@@ -691,7 +691,7 @@ Generales</a></li>
                 <div class="form-check form-switch mt-2">
                   <input class="form-check-input" type="checkbox" id="<?= $bodyKey ?>_enabled" name="<?= $bodyKey ?>_enabled" value="1"
                          <?= (int)($configs_enabled[$bodyKey] ?? 0) === 1 ? 'checked' : '' ?>>
-                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar autom?ticamente</label>
+                  <label class="form-check-label" for="<?= $bodyKey ?>_enabled">Enviar automáticamente</label>
                 </div>
               </fieldset>
             <?php endforeach; ?>

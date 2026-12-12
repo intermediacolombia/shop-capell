@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../inc/helpers.php';
 
-// Obtener los más vendidos (top 10 por cantidad vendida en órdenes pagadas)
+// Obtener los mÃ¡s vendidos (top 10 por cantidad vendida en Ã³rdenes pagadas)
 $bestSellers = $pdo->query("
     SELECT p.*, SUM(oi.qty) AS total_sold
     FROM order_items oi
@@ -17,7 +17,7 @@ $bestSellers = $pdo->query("
 
 <?php if (!empty($bestSellers)): ?>
 <section class="section new-arriavls">
-  <h3 class="section-title">Más Vendidos</h3>
+  <h3 class="section-title">MÃ¡s Vendidos</h3>
   <div class="owl-carousel home-owl-carousel custom-carousel owl-theme outer-top-xs best-sellers">
     
     <?php foreach($bestSellers as $p): ?>
@@ -36,7 +36,7 @@ $bestSellers = $pdo->query("
       ?>
       
       <div class="item item-carousel">
-        <div class="products"><!-- wrapper asegura el mismo diseño -->
+        <div class="products"><!-- wrapper asegura el mismo diseÃ±o -->
           <div class="product">
             
             <!-- Imagen -->
