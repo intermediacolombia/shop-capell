@@ -34,11 +34,17 @@ function customerPhoneKey(string $phone, string $dialCode = ''): string
     return $dialCode . $phone;
 }
 
-function customerMaskPhone(string $phone): string
+function customerMaskPhone(string $phone, string $dialCode = ''): string
 {
     $digits = customerDigits($phone);
-    if (strlen($digits) <= 4) return '+' . $digits;
-    return '+' . substr($digits, 0, 4) . str_repeat('*', max(3, strlen($digits) - 6)) . substr($digits, -2);
+    $country = customerDigits($dialCode);
+    if ($country !== '' && str_starts_with($digits, $country)) $digits = substr($digits, strlen($country));
+    if ($country === '') {
+        $country = strlen($digits) > 10 ? substr($digits, 0, strlen($digits) - 10) : '';
+        if ($country !== '') $digits = substr($digits, strlen($country));
+    }
+    $masked = strlen($digits) <= 4 ? $digits : substr($digits, 0, 2) . str_repeat('*', max(3, strlen($digits) - 4)) . substr($digits, -2);
+    return '+' . $country . ($country !== '' ? ' ' : '') . $masked;
 }
 
 function customerFindByPhone(PDO $pdo, string $phone, string $dialCode = ''): ?array
@@ -111,7 +117,7 @@ function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '',
     $remaining = (int)($last->fetchColumn() ?: 0);
     if ($remaining > 0) {
         $_SESSION['customer_otp_phone'] = $dialCode . $phone;
-        return ['ok' => true, 'existing' => true, 'msg' => 'Ya enviamos un código a tu WhatsApp. Introduce ese código para continuar.', 'masked_phone' => customerMaskPhone($dialCode . $phone), 'phone_key' => $dialCode . $phone, 'retry_after' => $remaining];
+        return ['ok' => true, 'existing' => true, 'msg' => 'Ya enviamos un código a tu WhatsApp. Introduce ese código para continuar.', 'masked_phone' => customerMaskPhone($phone, $dialCode), 'phone_key' => $dialCode . $phone, 'retry_after' => $remaining];
     }
 
     $code = (string)random_int(100000, 999999);
@@ -125,7 +131,7 @@ function customerRequestOtp(PDO $pdo, string $phone = '', string $dialCode = '',
         return ['ok' => false, 'msg' => $httpCode ? "No se pudo enviar el código (HTTP {$httpCode})." : 'No se pudo conectar con WhatsApp.', 'error' => $error];
     }
     $_SESSION['customer_otp_phone'] = $dialCode . $phone;
-    return ['ok' => true, 'msg' => 'Te enviamos un código de 6 dígitos por WhatsApp al número ' . customerMaskPhone($dialCode . $phone) . '.', 'masked_phone' => customerMaskPhone($dialCode . $phone), 'phone_key' => $dialCode . $phone, 'retry_after' => 180];
+    return ['ok' => true, 'msg' => 'Te enviamos un código de 6 dígitos por WhatsApp al número ' . customerMaskPhone($phone, $dialCode) . '.', 'masked_phone' => customerMaskPhone($phone, $dialCode), 'phone_key' => $dialCode . $phone, 'retry_after' => 180];
 }
 
 function customerVerifyOtp(PDO $pdo, string $phone, string $code): array

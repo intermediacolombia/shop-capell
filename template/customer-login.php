@@ -27,6 +27,7 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
             <span class="customer-auth-kicker" style="font-size:18px!important">Verificación segura</span>
             <h1 style="font-size:32px!important;line-height:1.2!important">Confirma tu número</h1>
             <p id="customerSentMessage" style="font-size:18px!important;line-height:1.55!important">Te enviamos un código a tu WhatsApp.</p>
+            <div id="customerSentPhone" class="customer-sent-phone" aria-live="polite"></div>
             <form id="customerCodeForm" class="customer-auth-form">
                 <label for="customerCode" style="font-size:18px!important">Código de 6 dígitos</label>
                 <div class="customer-otp-boxes" aria-label="Código de 6 dígitos">
@@ -63,6 +64,7 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
 <style>.customer-login-modal-holder{display:contents!important}</style>
 <style>
 #customer-login-modal .customer-auth-kicker{display:block!important;font-size:1rem!important;line-height:1.4!important;letter-spacing:.12em!important}
+#customer-login-modal.code-active .customer-auth-slides{min-height:500px!important}
 #customer-login-modal .customer-auth-step:not([hidden]){z-index:3!important;visibility:visible!important}
 #customer-login-modal .customer-auth-step[hidden]{visibility:hidden!important}
 #customer-login-modal .customer-auth-card h1{font-size:2.65rem!important;line-height:1.12!important;margin:14px 0!important}
@@ -76,7 +78,8 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
 #customer-login-modal .customer-auth-link{font-size:1.12rem!important;line-height:1.4!important;min-height:44px!important;padding:8px 12px!important}
 #customer-login-modal .customer-auth-notice{font-size:1rem!important}
 #customer-login-modal .customer-resend-hint{font-size:.98rem!important}
-@media(max-width:575px){#customer-login-modal .customer-auth-kicker{font-size:.9rem!important}#customer-login-modal .customer-auth-card h1{font-size:2.05rem!important}#customer-login-modal .customer-auth-card p{font-size:1.08rem!important}#customer-login-modal .customer-auth-form label{font-size:1rem!important}#customer-login-modal .btn-customer-auth{font-size:1.12rem!important;min-height:58px!important}#customer-login-modal #customerPhoneForm .btn-customer-auth{font-size:1.28rem!important;min-height:62px!important}#customer-login-modal .customer-auth-link{font-size:1.05rem!important}}
+.customer-sent-phone{margin:12px 0 20px;padding:13px 15px;border-radius:11px;background:#f5f8f2;color:#405448;font-size:1rem;font-weight:800;text-align:center}
+@media(max-width:575px){#customer-login-modal .customer-auth-kicker{font-size:.9rem!important}#customer-login-modal .customer-auth-card h1{font-size:2.05rem!important}#customer-login-modal .customer-auth-card p{font-size:1.08rem!important}#customer-login-modal .customer-auth-form label{font-size:1rem!important}#customer-login-modal .btn-customer-auth{font-size:1.12rem!important;min-height:58px!important}#customer-login-modal #customerPhoneForm .btn-customer-auth{font-size:1.28rem!important;min-height:62px!important}#customer-login-modal .customer-auth-link{font-size:1.05rem!important}#customer-login-modal.code-active .customer-auth-slides{min-height:520px!important}}
 </style>
 <script>
 (() => {
@@ -87,6 +90,7 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
     const phoneForm = document.getElementById('customerPhoneForm');
     const codeForm = document.getElementById('customerCodeForm');
     const sent = document.getElementById('customerSentMessage');
+    const sentPhone = document.getElementById('customerSentPhone');
     const resend = document.getElementById('customerResend');
     const hint = document.getElementById('customerResendHint');
     const otpBoxes = [...document.querySelectorAll('.customer-otp-box')];
@@ -107,7 +111,7 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
         try {
             const response = await fetch(base + '/actions/customer_request_otp.php', { method: 'POST', body: formData }); const data = await response.json();
             if (!data.ok) { show(data.msg || 'No pudimos enviar el código.', true); if (data.retry_after) countdown(data.retry_after); return; }
-            submittedPhone = data.phone_key || ''; phoneStep.hidden = false; codeStep.hidden = false; phoneStep.style.opacity = '0'; phoneStep.style.transform = 'translateX(-105%)'; codeStep.style.opacity = '1'; codeStep.style.transform = 'translateX(0)'; sent.textContent = data.msg; show(''); countdown(data.retry_after || 180); otpBoxes[0]?.focus();
+            submittedPhone = data.phone_key || ''; phoneStep.hidden = false; codeStep.hidden = false; phoneStep.style.opacity = '0'; phoneStep.style.transform = 'translateX(-105%)'; codeStep.style.opacity = '1'; codeStep.style.transform = 'translateX(0)'; document.getElementById('customer-login-modal').classList.add('code-active'); sent.textContent = data.msg; sentPhone.textContent = data.masked_phone ? 'Código enviado al WhatsApp: ' + data.masked_phone : ''; show(''); countdown(data.retry_after || 180); otpBoxes[0]?.focus();
         } catch (error) { show('No pudimos conectar con el servidor. Intenta nuevamente.', true); }
     };
     phoneForm.addEventListener('submit', (event) => { event.preventDefault(); request(); });
@@ -122,6 +126,6 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
         box.addEventListener('keydown', (event) => { if (event.key === 'Backspace' && !box.value && otpBoxes[index - 1]) otpBoxes[index - 1].focus(); });
         box.addEventListener('paste', (event) => { const value = (event.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!value) return; event.preventDefault(); otpBoxes.forEach((item, itemIndex) => { item.value = value[itemIndex] || ''; }); otpBoxes[Math.min(value.length, 6) - 1]?.focus(); });
     });
-    document.getElementById('customerChangePhone').addEventListener('click', () => { clearInterval(timer); codeStep.hidden = true; phoneStep.hidden = false; phoneStep.style.opacity = '1'; phoneStep.style.transform = 'translateX(0)'; codeStep.style.opacity = ''; codeStep.style.transform = ''; codeForm.reset(); otpBoxes.forEach((box) => { box.value = ''; }); resend.disabled = true; hint.textContent = ''; show(''); });
+    document.getElementById('customerChangePhone').addEventListener('click', () => { clearInterval(timer); codeStep.hidden = true; phoneStep.hidden = false; phoneStep.style.opacity = '1'; phoneStep.style.transform = 'translateX(0)'; codeStep.style.opacity = ''; codeStep.style.transform = ''; document.getElementById('customer-login-modal').classList.remove('code-active'); codeForm.reset(); otpBoxes.forEach((box) => { box.value = ''; }); resend.disabled = true; hint.textContent = ''; sentPhone.textContent = ''; show(''); });
 })();
 </script>
