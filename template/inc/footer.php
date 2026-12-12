@@ -126,32 +126,84 @@
 
 
 <script>
+let cartWidgetRequest = 0;
+
+function setFloatingCartOpen(panel, open) {
+  const toggle = document.getElementById("cb5CartToggle");
+  if (!panel || !toggle) return;
+  panel.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+}
+
 async function refreshCartWidget() {
   const dropdown = document.getElementById("cartDropdown");
-  if (!dropdown) return;
+  const floating = document.getElementById("floatingCart");
+  if (!dropdown && !floating) return;
 
+  const request = ++cartWidgetRequest;
   try {
-    let res = await fetch("<?= URLBASE ?>/actions/cart_widget.php");
-    let html = await res.text();
-    dropdown.innerHTML = html;
-
-    // volver a asociar eventos de eliminar
-    dropdown.querySelectorAll(".remove-from-cart").forEach(btn => {
-      btn.addEventListener("click", async e => {
-        e.preventDefault();
-        let id = btn.dataset.id;
-        await fetch("<?= URLBASE ?>/actions/cart_remove.php?id=" + id);
-		  showFlash("Producto eliminado del carrito", "info");
-        refreshCartWidget(); // recargar el widget después de eliminar
-      });
-    });
+    const res = await fetch("<?= URLBASE ?>/actions/cart_widgets.php");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const widgets = await res.json();
+    if (request !== cartWidgetRequest) return;
+    if (dropdown) dropdown.innerHTML = widgets.dropdown;
+    if (floating) {
+      const panel = document.getElementById("cb5CartPanel");
+      const wasOpen = panel && !panel.hidden;
+      floating.innerHTML = widgets.floating;
+      if (wasOpen) setFloatingCartOpen(document.getElementById("cb5CartPanel"), true);
+    }
   } catch (err) {
     console.error("Error refrescando carrito", err);
   }
 }
 
-// inicializar al cargar
-document.addEventListener("DOMContentLoaded", refreshCartWidget);
+document.addEventListener("click", async (event) => {
+  const panel = document.getElementById("cb5CartPanel");
+  const toggle = event.target.closest("#cb5CartToggle");
+  if (toggle && panel) {
+    setFloatingCartOpen(panel, panel.hidden);
+    return;
+  }
+  if (event.target.closest("#cb5CartClose")) {
+    setFloatingCartOpen(panel, false);
+    document.getElementById("cb5CartToggle")?.focus();
+    return;
+  }
+
+  if (panel && !panel.hidden && !panel.contains(event.target)) setFloatingCartOpen(panel, false);
+  const remove = event.target.closest("#cartDropdown .remove-from-cart, #floatingCart .cb5-remove");
+  if (!remove) return;
+  event.preventDefault();
+  const id = remove.dataset.id;
+  if (!id || remove.getAttribute("aria-disabled") === "true") return;
+
+  remove.setAttribute("aria-disabled", "true");
+  try {
+    const res = await fetch("<?= URLBASE ?>/actions/cart_remove.php?id=" + encodeURIComponent(id), {method: "POST"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const result = await res.json();
+    if (result.status === "success" && document.querySelector("#sc-subtotal, #checkoutForm")) {
+      location.reload();
+      return;
+    }
+    showFlash(result.message, result.status);
+    if (result.status === "success") await refreshCartWidget();
+  } catch (err) {
+    showFlash("No se pudo quitar el producto del carrito.", "danger");
+    console.error(err);
+  } finally {
+    remove.removeAttribute("aria-disabled");
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  const panel = document.getElementById("cb5CartPanel");
+  if (event.key === "Escape" && panel && !panel.hidden) {
+    setFloatingCartOpen(panel, false);
+    document.getElementById("cb5CartToggle")?.focus();
+  }
+});
 </script>
 
 <script>
@@ -600,7 +652,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }, 10000); // 10 segundos
   });
 </script> 
-<?php include __DIR__ . "/../widgets/cart_widget_floating.php"; ?>
+<div id="floatingCart"><?php include __DIR__ . "/../widgets/cart_widget_floating.php"; ?></div>
 
 </body>
 </html>
