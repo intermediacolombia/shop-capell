@@ -22,8 +22,6 @@
 <!--script src="/admin/js/keepAlive.js?cache=<?php echo time();?>"></script-->
 
 <!-- Capa visual final para unificar todas las vistas del back-office -->
-<link rel="stylesheet" href="<?= htmlspecialchars($url) ?>/admin/assets/css/visual-overrides.css?cache=<?= time(); ?>">
-
 <!-- jQuery -->
   <!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

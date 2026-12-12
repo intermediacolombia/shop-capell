@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="<?= htmlspecialchars($url) ?>/admin/assets/css/menu.css?cache=<?= time(); ?>">
 <link rel="stylesheet" href="<?= htmlspecialchars($url) ?>/admin/assets/css/style.css?cache=<?= time(); ?>">
 <link rel="stylesheet" href="<?= htmlspecialchars($url) ?>/admin/assets/css/cards.css?cache=<?= time(); ?>">
+<!-- Identidad visual global, cargada antes del primer render -->
+<link rel="stylesheet" href="<?= htmlspecialchars($url) ?>/admin/assets/css/visual-overrides.css?cache=<?= time(); ?>">
 
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">

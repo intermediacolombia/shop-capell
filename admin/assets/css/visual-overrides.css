@@ -1,7 +1,14 @@
 /* Capa visual final del back-office: neutraliza estilos antiguos de cada vista. */
 :root { --admin-ink:#202a24; --admin-muted:#7b847d; --admin-gold:#ddc686; --admin-rose:#c88aaa; --admin-line:#e8ebe5; }
 body:not(.login-page) .container,
-body:not(.login-page) .container-fluid { padding-top:38px !important; }
+body:not(.login-page) .container-fluid { padding-top:38px !important; margin-top:0 !important; }
+body:not(.login-page) .wrap { max-width:1500px; margin:0 auto; padding:38px 42px 70px; }
+body:not(.login-page) .container, body:not(.login-page) .container-fluid { margin-bottom:0 !important; }
+body.admin-dashboard .dashboard-hero h1,
+body.admin-dashboard .dashboard-hero h1 span,
+body.admin-dashboard .dashboard-hero p,
+body.admin-dashboard .dashboard-hero .dashboard-eyebrow { color:#fff !important; }
+body.admin-dashboard .dashboard-hero .dashboard-eyebrow { color:#b9c5b9 !important; }
 body:not(.login-page) h1, body:not(.login-page) h2, body:not(.login-page) h3, body:not(.login-page) h4, body:not(.login-page) h5, body:not(.login-page) h6, body:not(.login-page) .modal-title, body:not(.login-page) .section-title, body:not(.login-page) .portada h1, body:not(.login-page) .text-primary { color:var(--admin-ink) !important; border-bottom:0 !important; text-shadow:none !important; letter-spacing:-.035em; font-weight:800 !important; }
 /* Los títulos de página tienen siempre el mismo tamaño y el mismo acento. */
 body:not(.login-page) .container > h1, body:not(.login-page) .container > h2, body:not(.login-page) .container > h3, body:not(.login-page) .container > h4,
@@ -42,4 +49,5 @@ body:not(.login-page) .form-control:focus, body:not(.login-page) .form-select:fo
 @media (max-width:900px) {
     body:not(.login-page) .container,
     body:not(.login-page) .container-fluid { padding-top:96px !important; }
+    body:not(.login-page) .wrap { padding:96px 14px 40px; }
 }
