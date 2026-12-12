@@ -1,0 +1,21 @@
+/* Glyphs still available in the bundled Font Awesome 4.6.2 font. */
+@font-face {
+    font-family: "Font Awesome 4 Legacy";
+    src: url("../fonts/fontawesome-webfont9efe.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+}
+
+.fa.fa-meanpath::before,
+.fa.fa-tripadvisor::before {
+    font-family: "Font Awesome 4 Legacy";
+    font-weight: 400;
+}
+
+.fa-meanpath::before {
+    content: "\f20c";
+}
+
+.fa-tripadvisor::before {
+    content: "\f262";
+}
