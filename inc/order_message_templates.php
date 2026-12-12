@@ -46,5 +46,17 @@ function loadOrderMessageTemplates(PDO $pdo, string $status, bool $automatic): a
         }
     }
 
+    // Los pedidos contra entrega nacen en estado pending. En instalaciones
+    // antiguas puede no existir todavía la plantilla pending; reutilizamos la
+    // plantilla de nuevo pedido por canal para no dejar el pedido sin aviso.
+    if ($status === 'pending') {
+        $fallback = loadOrderMessageTemplates($pdo, 'paid', $automatic);
+        foreach ($fallback as $channel => $template) {
+            if (!isset($templates[$channel])) {
+                $templates[$channel] = $template;
+            }
+        }
+    }
+
     return $templates;
 }

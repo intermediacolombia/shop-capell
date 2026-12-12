@@ -60,6 +60,13 @@
 <?php endif; ?>
 
 <!-- Datos estructurados Schema.org -->
+<?php
+// Algunas páginas no calculan el estado de stock antes de cargar el header.
+// El schema siempre debe recibir un valor booleano definido.
+$agotado = isset($agotado)
+    ? (bool)$agotado
+    : (isset($product['stock']) && (int)$product['stock'] <= 0);
+?>
 <?php if (!empty($product['name'])): ?>
 <script type="application/ld+json">
 <?= json_encode([
