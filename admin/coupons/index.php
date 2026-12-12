@@ -87,9 +87,6 @@ $coupons = $st->fetchAll();
                   </td>
                 </tr>
               <?php endforeach; ?>
-              <?php if(empty($coupons)): ?>
-                <tr><td colspan="7" class="text-center p-4">No hay cupones.</td></tr>
-              <?php endif; ?>
             </tbody>
           </table>
         </div>
@@ -111,7 +108,8 @@ $(document).ready(function() {
   $('#couponsTable').DataTable({
     responsive: true,
     language: {
-      url: "//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json"
+      url: "//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json",
+      emptyTable: "No hay cupones disponibles"
     },
     order: [[3, 'desc']] // Ordenar por vigencia (columna 3)
   });
