@@ -94,4 +94,43 @@
             max-width: 150px;
             height: auto;
         }
+
+/* Navegación renovada Capell B5 */
+.menu {
+    width: 248px;
+    background: #151817;
+    border-radius: 0 24px 24px 0;
+    padding: 14px 12px;
+    box-shadow: 12px 0 35px rgba(20, 24, 22, .10);
+    z-index: 1030;
+}
+.menu .logo-container {
+    margin: 0 0 16px;
+    padding: 18px 12px 16px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff, #f7f1df);
+    color: #30342f;
+    font-size: .88rem;
+    letter-spacing: .02em;
+}
+.menu .logo-container img { max-width: 142px; margin: 0 auto 10px; display: block; }
+.menu .logo-container p { margin: 5px 0 0; color: #a5998a; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
+.menu a {
+    margin: 4px 0;
+    min-height: 43px;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: #e9ece8 !important;
+    font-size: .88rem;
+    font-weight: 500;
+}
+.menu a:hover, .menu a:focus, .menu a.active { background: rgba(221,198,134,.16); color: #f5d987 !important; }
+.menu a i { width: 22px; margin-right: 9px; color: #b8bdb6; text-align: center; }
+.menu a:hover i, .menu a:focus i, .menu a.active i { color: #f5d987; }
+.menu .has-submenu { background: transparent; }
+.submenu { background: transparent; padding-left: 14px; }
+.submenu a { min-height: 35px; padding: 7px 12px; color: #b8bdb6 !important; font-size: .82rem; }
+.submenu a:hover { color: #f5d987 !important; background: rgba(255,255,255,.06); }
         
