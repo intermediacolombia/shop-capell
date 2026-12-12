@@ -594,7 +594,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }, 10000); // 10 segundos
   });
 </script> 
-<?php include __DIR__ . "/widgets/cart_widget_floating.php";?>
+<?php include __DIR__ . "/../widgets/cart_widget_floating.php"; ?>
 
 </body>
 </html>

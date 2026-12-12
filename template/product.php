@@ -1,5 +1,5 @@
 <?php
-include __DIR__ . "/../inc/config.php";
+require_once __DIR__ . "/../inc/config.php";
 
 
 // Conexión
@@ -127,7 +127,6 @@ $page_canonical = URLBASE . "/producto/" . urlencode($product['slug']);
 
 </style>
 
-<?php echo $imgseo;?>
 <div class="body-content outer-top-xs">
 	<div class='container'>
 		<div class='row single-product'>

@@ -156,7 +156,7 @@
           <!-- ============================================================= SHOPPING CART DROPDOWN ============================================================= -->
           
          <div class="dropdown dropdown-cart" id="cartDropdown">
-  <?php include __DIR__ . "/actions/cart_widget.php"; ?>
+  <?php include __DIR__ . "/../../actions/cart_widget.php"; ?>
 </div>
 
 
