@@ -24,27 +24,6 @@ $cats = $pdo->query("
   margin: 40px 0;
 }
 
-.section-title {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-.section-title small {
-  display: block;
-  font-size: 15px;
-  color: var(--color-primary, #ddc686);
-  font-weight: 600;
-  margin-bottom: .3rem;
-}
-.section-title h2 {
-  font-weight: 700;
-  color: #2d2d2d;
-  margin-bottom: .5rem;
-}
-.section-title p {
-  color: #666;
-  font-size: 1rem;
-}
-
 .categories-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -120,9 +99,11 @@ $cats = $pdo->query("
 </style>
 
 <div class="categories-section">
-  <div class="section-title">
-    <small><?= htmlspecialchars($sys['hashtag']) ?></small>
-    <h2>Categorías destacadas</h2>
+  <div class="home-category-heading">
+    <?php if (!empty($sys['hashtag'])): ?>
+      <small><?= htmlspecialchars($sys['hashtag'], ENT_QUOTES, 'UTF-8') ?></small>
+    <?php endif; ?>
+    <h2 class="home-section-title">Categorías destacadas</h2>
   </div>
 
   <div class="categories-grid">

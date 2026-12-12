@@ -17,7 +17,7 @@ $posts = $stmt->fetchAll();
 
 <?php if (!empty($posts)): ?>
 <section class="section latest-blog outer-bottom-vs">
-  <h3 class="section-title">Últimas del Blog</h3>
+  <h2 class="home-section-title">Últimas del Blog</h2>
   <div class="blog-slider-container outer-top-xs">
     <div class="owl-carousel blog-slider custom-carousel">
       <?php foreach($posts as $p): ?>

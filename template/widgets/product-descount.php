@@ -17,7 +17,7 @@ $discounted = $pdo->query("
 
 <?php if (!empty($discounted)): ?>
 <section class="section new-arriavls">
-  <h3 class="section-title">Productos en Descuento</h3>
+  <h2 class="home-section-title">Productos en Descuento</h2>
   <div class="owl-carousel home-owl-carousel custom-carousel owl-theme outer-top-xs product-descount">
     <?php foreach($discounted as $p): ?>
       <?php

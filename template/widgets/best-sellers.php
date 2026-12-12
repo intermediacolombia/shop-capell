@@ -17,7 +17,7 @@ $bestSellers = $pdo->query("
 
 <?php if (!empty($bestSellers)): ?>
 <section class="section new-arriavls">
-  <h3 class="section-title">Más Vendidos</h3>
+  <h2 class="home-section-title">Más Vendidos</h2>
   <div class="owl-carousel home-owl-carousel custom-carousel owl-theme outer-top-xs best-sellers">
     
     <?php foreach($bestSellers as $p): ?>

@@ -395,6 +395,73 @@ img[src="<?php echo URLBASE; ?>/template/assets/images/blank.gif"] {
   letter-spacing:normal
 }
 
+.home-section-title {
+  margin: 0;
+  padding: 18px clamp(14px, 2vw, 24px) 16px;
+  color: var(--color-primary-dark);
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.home-section-title::before {
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-bottom: 9px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+  content: "";
+}
+
+.scroll-tabs .home-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 18px clamp(14px, 2vw, 24px) 14px;
+}
+
+.home-section-header .home-section-title {
+  padding: 0;
+}
+
+.home-section-header .nav-tab-line {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.home-category-heading {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.home-category-heading small {
+  color: var(--color-gray);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.home-category-heading .home-section-title {
+  padding: 8px 0 0;
+}
+
+.home-category-heading .home-section-title::before {
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  .scroll-tabs .home-section-header .nav-tab-line {
+    margin: 0;
+  }
+}
+
 .featured-product .section-title {
     margin-bottom: 0px;
     margin-top: 0px;

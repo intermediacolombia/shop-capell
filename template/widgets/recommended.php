@@ -29,10 +29,10 @@ $recommended = $pdo->query("
 
 <?php if (!empty($recommended)): ?>
 <section class="section featured-product">
+  <h2 class="home-section-title">Recomendados</h2>
   <div class="row">
     <!-- Menú categorías -->
     <div class="col-lg-3">
-      <h3 class="section-title">Recomendados</h3>
       <ul class="sub-cat" id="rec-cat-menu">
         <li><a href="#" data-cat="all" class="active">Todas</a></li>
         <?php foreach($recCats as $c): ?>

@@ -118,9 +118,9 @@ function renderProducts($products, $pdo) {
 <?php if (!empty($allProducts) || !empty($cats)): ?>
 <!-- ====== HTML ====== -->
 <div id="product-tabs-slider" class="scroll-tabs outer-top-vs">
-  <div class="more-info-tab clearfix">
-    <h3 class="new-product-title pull-left">Nuevos Productos</h3>
-    <ul class="nav nav-tabs nav-tab-line pull-right">
+  <div class="more-info-tab home-section-header">
+    <h2 class="home-section-title">Nuevos Productos</h2>
+    <ul class="nav nav-tabs nav-tab-line">
       <?php if (!empty($allProducts)): ?>
         <li class="active"><a href="#all" data-toggle="tab">Todos</a></li>
       <?php endif; ?>
