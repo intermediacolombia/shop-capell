@@ -573,7 +573,8 @@ CREATE TABLE `permissions` (
 INSERT INTO `permissions` (`id`, `name`, `category`, `created_at`, `updated_at`) VALUES
 (1, 'Ver y Editar Usuarios', 'Usuarios', '2025-09-03 21:35:09', '2025-09-03 21:35:09'),
 (2, 'Gestionar Roles', 'Usuarios', '2025-09-03 21:39:54', '2025-09-03 21:39:54'),
-(3, 'Ver Mensajes Pendientes', 'Sistema', '2025-09-16 01:35:16', '2025-09-16 01:35:16');
+(3, 'Ver Mensajes Pendientes', 'Sistema', '2025-09-16 01:35:16', '2025-09-16 01:35:16'),
+(4, 'Configurar Sistema', 'Sistema', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- --------------------------------------------------------
 
@@ -761,7 +762,8 @@ CREATE TABLE `role_permissions` (
 INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (1, 1),
 (1, 2),
-(1, 3);
+(1, 3),
+(1, 4);
 
 -- --------------------------------------------------------
 
@@ -1555,7 +1557,7 @@ ALTER TABLE `password_resets`
 -- AUTO_INCREMENT de la tabla `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `products`
