@@ -127,13 +127,16 @@
 
 <script>
 async function refreshCartWidget() {
+  const dropdown = document.getElementById("cartDropdown");
+  if (!dropdown) return;
+
   try {
     let res = await fetch("<?= URLBASE ?>/actions/cart_widget.php");
     let html = await res.text();
-    document.getElementById("cartDropdown").innerHTML = html;
+    dropdown.innerHTML = html;
 
     // volver a asociar eventos de eliminar
-    document.querySelectorAll(".remove-from-cart").forEach(btn => {
+    dropdown.querySelectorAll(".remove-from-cart").forEach(btn => {
       btn.addEventListener("click", async e => {
         e.preventDefault();
         let id = btn.dataset.id;
@@ -155,14 +158,17 @@ document.addEventListener("DOMContentLoaded", refreshCartWidget);
 document.addEventListener("DOMContentLoaded", () => {
   const qtyInput = document.getElementById("qtyDisplay");
   const btnAdd   = document.getElementById("addToCartBtn");
+  if (!qtyInput || !btnAdd) return;
+
+  const quantityControls = qtyInput.closest("[data-qty-container]");
 
   // plus
-  document.querySelector(".arrow.plus").addEventListener("click", () => {
+  quantityControls?.querySelector(".arrow.plus")?.addEventListener("click", () => {
     qtyInput.value = parseInt(qtyInput.value || 1) + 1;
   });
 
   // minus
-  document.querySelector(".arrow.minus").addEventListener("click", () => {
+  quantityControls?.querySelector(".arrow.minus")?.addEventListener("click", () => {
     let val = parseInt(qtyInput.value || 1) - 1;
     if (val < 1) val = 1;
     qtyInput.value = val;
@@ -409,7 +415,7 @@ document.addEventListener('DOMContentLoaded', function(){
   var catMenu = document.getElementById('saCatMenu');
   var catTgl  = document.getElementById('saCatToggle');
   var catId   = document.getElementById('saCatId');
-  if(!area || !form || !input || !resBox || !catMenu || !catTgl || !catId) return;
+  if(!area || !form || !input || !btn || !resBox || !catMenu || !catTgl || !catId) return;
 
   // ===== BASE absoluta desde data-base
   var BASE = (area.getAttribute('data-base') || '<?= URLBASE ?>').replace(/\/+$/,'');

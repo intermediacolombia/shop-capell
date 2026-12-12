@@ -196,11 +196,16 @@ if ($cartCount === 0) {
   const toggle = document.getElementById('cb5CartToggle');
   const panel  = document.getElementById('cb5CartPanel');
   const close  = document.getElementById('cb5CartClose');
+  if (!toggle || !panel) return;
 
   function openPanel(){ panel.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); }
   function closePanel(){ panel.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
 
-  toggle?.addEventListener('click', (e)=>{ e.preventDefault(); panel.classList.toggle('open'); });
+  toggle.addEventListener('click', (e)=>{
+    e.preventDefault();
+    if (panel.classList.contains('open')) closePanel();
+    else openPanel();
+  });
   close?.addEventListener('click', (e)=>{ e.preventDefault(); closePanel(); });
 
   // Cerrar si clic fuera
@@ -210,20 +215,23 @@ if ($cartCount === 0) {
     }
   });
 
-  // Quitar ítem (engancha tu endpoint)
-  document.querySelectorAll('.cb5-remove').forEach(el=>{
+  panel.querySelectorAll('.cb5-remove').forEach(el=>{
     el.addEventListener('click', async (ev)=>{
       ev.preventDefault();
       const id = el.dataset.id;
       if (!id) return;
 
-      // Puedes cambiar esta URL a tu ruta real de remove:
-      // Ejemplo: `${URLBASE}/cart/remove?id=${id}`
       try {
-        const res = await fetch('<?= URLBASE ?>/cart/remove?id=' + encodeURIComponent(id), { method: 'POST' });
-        // Si la API devuelve OK, recarga para actualizar widget
-        if (res.ok) location.reload();
+        const res = await fetch('<?= URLBASE ?>/actions/cart_remove.php?id=' + encodeURIComponent(id), { method: 'POST' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const result = await res.json();
+        if (result.status === 'success') {
+          location.reload();
+        } else {
+          showFlash(result.message, result.status);
+        }
       } catch (err) {
+        showFlash('No se pudo quitar el producto del carrito.', 'danger');
         console.error(err);
       }
     });

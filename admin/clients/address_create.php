@@ -27,8 +27,6 @@ if (!$client) {
 <title>Nueva Dirección</title>
 <?php require_once __DIR__ . '/../inc/header.php'; ?>
 
-<script src="<?= $url ?>/assets/js/departamentos.js"></script>
-
 <style>
 .card-custom {
   border: none;
@@ -124,19 +122,6 @@ if (!$client) {
 
 <?php require_once __DIR__ . '/../inc/menu-footer.php'; ?>
 
-<script>
-function cargarCiudades(){
-  const dep = document.getElementById("department").value;
-  const citySelect = document.getElementById("city");
-  citySelect.innerHTML = '';
-  (departamentos[dep] || []).forEach(c => {
-    const option = document.createElement("option");
-    option.value = c;
-    option.textContent = c;
-    citySelect.appendChild(option);
-  });
-}
-</script>
 </body>
 </html>
 

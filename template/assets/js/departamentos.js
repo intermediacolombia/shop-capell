@@ -38,6 +38,7 @@ const departamentos = {
 function cargarCiudades() {
   const departamentoSelect = document.getElementById('department');
   const ciudadSelect = document.getElementById('city');
+  if (!departamentoSelect || !ciudadSelect) return;
 
   // Limpiar la lista de ciudades
   ciudadSelect.innerHTML = '';

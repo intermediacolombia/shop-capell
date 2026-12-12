@@ -35,5 +35,5 @@
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
 <!-- Script custom -->
-<script src="<?= htmlspecialchars($url) ?>/template/assets/js/departamentos.js" crossorigin="anonymous"></script>
+<script src="<?= htmlspecialchars($url) ?>/template/assets/js/departamentos.js?v=<?= filemtime(__DIR__ . '/../../template/assets/js/departamentos.js') ?>" crossorigin="anonymous"></script>
 
