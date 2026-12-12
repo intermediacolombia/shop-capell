@@ -69,10 +69,11 @@ $page_title = 'Acceso de cliente | ' . NOMBRE_TIENDA;
 #customer-login-modal .customer-auth-form input[type=email],#customer-login-modal .customer-otp-box{font-size:1.2rem!important}
 #customer-login-modal .customer-auth-form input[type=email]{height:58px!important;padding:14px 16px!important}
 #customer-login-modal .btn-customer-auth{font-size:1.08rem!important;line-height:1.3!important}
-#customer-login-modal .customer-auth-link{font-size:1rem!important}
+#customer-login-modal .btn-customer-auth{min-height:60px!important;padding:16px 20px!important}
+#customer-login-modal .customer-auth-link{font-size:1.12rem!important;line-height:1.4!important;min-height:44px!important;padding:8px 12px!important}
 #customer-login-modal .customer-auth-notice{font-size:1rem!important}
 #customer-login-modal .customer-resend-hint{font-size:.98rem!important}
-@media(max-width:575px){#customer-login-modal .customer-auth-kicker{font-size:.9rem!important}#customer-login-modal .customer-auth-card h1{font-size:2.05rem!important}#customer-login-modal .customer-auth-card p{font-size:1.08rem!important}#customer-login-modal .customer-auth-form label{font-size:1rem!important}#customer-login-modal .btn-customer-auth{font-size:1rem!important}}
+@media(max-width:575px){#customer-login-modal .customer-auth-kicker{font-size:.9rem!important}#customer-login-modal .customer-auth-card h1{font-size:2.05rem!important}#customer-login-modal .customer-auth-card p{font-size:1.08rem!important}#customer-login-modal .customer-auth-form label{font-size:1rem!important}#customer-login-modal .btn-customer-auth{font-size:1.08rem!important;min-height:58px!important}#customer-login-modal .customer-auth-link{font-size:1.05rem!important}}
 </style>
 <script>
 (() => {
