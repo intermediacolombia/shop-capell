@@ -31,11 +31,6 @@ try {
     ");
     $orders = $stmt->fetchAll();
 
-    if (!$orders) {
-        echo json_encode(["success" => true, "orders" => []], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        //Sexit;
-    }
-
     $result = [];
 
     foreach ($orders as $order) {
@@ -163,7 +158,7 @@ try {
     }
 
     echo json_encode(
-        ["success" => true, "orders" => $result],
+        ["success" => true, "matched_orders" => count($orders), "orders" => $result],
         JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
     );
 

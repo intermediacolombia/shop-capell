@@ -7,7 +7,7 @@ include('../login/restriction.php');
 
 <?php
 // admin/ws_outbox/index.php
-require_once __DIR__ . '/../../inc/whatsapp_api.php';
+require_once __DIR__ . '/../../ws_api/retry_outbox.php';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass);
@@ -52,24 +52,15 @@ if (isset($_POST['action']) && $_POST['action'] === 'delete') {
 if (isset($_POST['action']) && $_POST['action'] === 'resend') {
     $id = (int)($_POST['id'] ?? 0);
 
-    // Traer el mensaje
-    $stmt = $pdo->prepare("SELECT id, phonenumber, text, url FROM ws_outbox WHERE id = :id LIMIT 1");
-    $stmt->execute([':id' => $id]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$row) {
-        echo json_encode(['status' => 'error', 'message' => 'Mensaje no encontrado']); exit;
+    $result = retryPendingWhatsApp($pdo, $id);
+    if ($result['status'] === 'skipped') {
+        echo json_encode(['status' => 'error', 'message' => 'El mensaje ya no está pendiente o se está procesando']);
+        exit;
     }
 
-    [$successFlag, $httpCode, $response, $error] = sendWhatsAppMessage(
-        $row['phonenumber'],
-        $row['text'],
-        $row['url']
-    );
-
-    if ($successFlag) {
-        $del = $pdo->prepare("DELETE FROM ws_outbox WHERE id = :id");
-        $del->execute([':id' => $id]);
+    $httpCode = $result['httpCode'];
+    $response = $result['response'];
+    if ($result['status'] === 'sent') {
         echo json_encode([
             'status'   => 'success',
             'message'  => 'Mensaje reenviado y eliminado de la cola',
@@ -77,7 +68,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'resend') {
             'httpCode' => $httpCode
         ]);
     } else {
-        $message = $error ?: 'La API de WhatsApp no aceptó el mensaje.';
+        $message = $result['error'] ?: 'La API de WhatsApp no aceptó el mensaje.';
         if ($httpCode === 404) {
             $message = 'Ruta de envío no encontrada. Verifica esta URL en Configuración: ' . whatsappApiEndpoint(WS_API_URL);
         }
@@ -123,32 +114,14 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_resend') {
     $ok = 0; $fail = 0;
     $results = [];
 
-    $fetchStmt = $pdo->prepare("SELECT id, phonenumber, text, url FROM ws_outbox WHERE id = :id LIMIT 1");
-    $delStmt   = $pdo->prepare("DELETE FROM ws_outbox WHERE id = :id");
-
     foreach ($ids as $id) {
-        $fetchStmt->execute([':id' => $id]);
-        $row = $fetchStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$row) {
-            $fail++;
-            $results[] = ['id'=>$id, 'status'=>'not_found'];
-            continue;
-        }
-
-        [$successFlag, $httpCode, $response, $error] = sendWhatsAppMessage(
-            $row['phonenumber'],
-            $row['text'],
-            $row['url']
-        );
-
-        if ($successFlag) {
-            $delStmt->execute([':id' => $id]);
+        $result = retryPendingWhatsApp($pdo, $id);
+        if ($result['status'] === 'sent') {
             $ok++;
-            $results[] = ['id'=>$id, 'status'=>'sent', 'httpCode'=>$httpCode];
         } else {
             $fail++;
-            $results[] = ['id'=>$id, 'status'=>'fail', 'httpCode'=>$httpCode, 'error'=>$error, 'response'=>$response];
         }
+        $results[] = ['id' => $id] + $result;
     }
 
     echo json_encode([
